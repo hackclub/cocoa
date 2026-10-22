@@ -1,9 +1,17 @@
 @import "tailwindcss";
-@plugin "daisyui";
+@plugin "daisyui" {
+  themes: light --default;
+}
 
 @theme {
   --font-display: "Cherry Bomb One", system-ui, sans-serif;
   --font-sans: "Fredoka", ui-sans-serif, system-ui, sans-serif;
+
+  /* Fluid type: scales with whichever viewport dimension is tighter */
+  --text-nav: clamp(1.25rem, min(2.9vw, 5.5vh), 3.5rem);
+  --text-hero: clamp(1.75rem, min(3vw, 6vh), 3.75rem);
+  --text-hero-sub: clamp(1.125rem, min(2.25vw, 4.5vh), 2.75rem);
+  --text-cta: clamp(1rem, min(1.6vw, 3.2vh), 2rem);
 
   --color-chocolate-300: #b88e80;
   --color-chocolate-500: #7a5547;

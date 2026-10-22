@@ -5,7 +5,7 @@ interface Props {
   title?: string;
 }
 
-const { title = "Cocoa" } = Astro.props;
+const { title = "Hack Club Cocoa" } = Astro.props;
 ---
 
 <!doctype html>
@@ -23,7 +23,7 @@ const { title = "Cocoa" } = Astro.props;
     />
     <title>{title}</title>
   </head>
-  <body class="font-sans">
+  <body class="bg-white font-sans text-chocolate-500">
     <slot />
   </body>
 </html>

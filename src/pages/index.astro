@@ -1,11 +1,114 @@
 ---
+import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
+import logo from "../assets/cocoa_logo_1.png";
+import map from "../assets/map_placeholder.png";
+
+const navLinks = [
+  { label: "About", href: "#about" },
+  { label: "Host an event", href: "#host" },
+  { label: "FAQ", href: "#faq" },
+];
 ---
 
 <Layout>
-  <main class="min-h-screen flex flex-col items-center justify-center gap-4">
-    <h1 class="font-display text-5xl">Cocoa</h1>
-    <p>Astro + Tailwind CSS + daisyUI</p>
-    <button class="btn btn-primary">Get started</button>
-  </main>
+  <div
+    class="mx-auto flex min-h-svh max-w-screen-2xl flex-col gap-[6vh] px-[5vw] py-[4vh]"
+  >
+    <header
+      class="flex flex-col-reverse items-center gap-[3vh] lg:flex-row lg:items-start lg:justify-between"
+    >
+      <h1 class="w-4/5 max-w-sm lg:mt-[5vh] lg:w-[min(31vw,63vh)] lg:max-w-none">
+        <a href="/">
+          <Image src={logo} alt="Hack Club Cocoa" loading="eager" class="h-auto w-full" />
+        </a>
+      </h1>
+
+      <nav>
+        <ul
+          class="flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav"
+        >
+          {
+            navLinks.map(({ label, href }) => (
+              <li>
+                <a href={href} class="transition-colors hover:text-chocolate-700">
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </header>
+
+    <main
+      class="flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left"
+    >
+      <section class="flex flex-col items-center gap-[4vh] lg:items-start">
+        <h2 class="font-display text-hero leading-tight">
+          Build your first personal website!
+        </h2>
+
+        <p
+          class="flex flex-wrap items-center justify-center gap-x-[0.75em] gap-y-1 text-hero-sub font-medium text-chocolate-300 lg:justify-start"
+        >
+          <span>Jan 9th–10th, 2027</span>
+          <svg
+            viewBox="0 0 24 24"
+            class="size-[1em] text-pastel-yellow-700"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 2C12 8 16 12 22 12C16 12 12 16 12 22C12 16 8 12 2 12C8 12 12 8 12 2Z" />
+          </svg>
+          <span>US and Canada</span>
+        </p>
+
+        <form
+          class="flex w-full max-w-[24em] items-center gap-2 rounded-full border-[0.2em] border-chocolate-700 bg-chocolate-300 p-[0.25em] pl-[0.9em] text-cta font-semibold"
+        >
+          <label for="email" class="sr-only">Email address</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            placeholder="cocoa@hackclub.com"
+            class="min-w-0 flex-1 bg-transparent text-white placeholder:text-white/60 focus:outline-none"
+          />
+          <button
+            type="submit"
+            class="shrink-0 cursor-pointer rounded-full border-[0.12em] border-pastel-blue-700 bg-pastel-blue-300 px-[0.75em] py-[0.3em] text-chocolate-700 transition-colors hover:bg-pastel-blue-500"
+          >
+            Apply to host!
+          </button>
+        </form>
+      </section>
+
+      <figure class="relative w-full max-w-md lg:w-[min(27vw,55vh)] lg:max-w-none lg:shrink-0">
+        <svg
+          viewBox="0 0 300 120"
+          class="absolute right-full bottom-[17%] mr-[18%] hidden w-[58%] text-chocolate-500 lg:block"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 6C10 90 180 130 292 48" />
+          <path d="M264 45L292 48L285 75" />
+        </svg>
+
+        <Image
+          src={map}
+          alt="Map of the US and Canada showing Cocoa event locations"
+          class="h-auto w-full rounded-[clamp(1rem,2vw,2rem)] border-[clamp(3px,0.35vw,6px)] border-chocolate-700"
+        />
+      </figure>
+    </main>
+  </div>
 </Layout>
