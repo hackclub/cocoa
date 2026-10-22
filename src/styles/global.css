@@ -4,4 +4,20 @@
 @theme {
   --font-display: "Cherry Bomb One", system-ui, sans-serif;
   --font-sans: "Fredoka", ui-sans-serif, system-ui, sans-serif;
+
+  --color-chocolate-300: #b88e80;
+  --color-chocolate-500: #7a5547;
+  --color-chocolate-700: #5c3d31;
+
+  --color-pastel-blue-300: #c4dfe4;
+  --color-pastel-blue-500: #a3b8bd;
+  --color-pastel-blue-700: #819598;
+
+  --color-pastel-pink-300: #f0a5b8;
+  --color-pastel-pink-500: #cf8ca0;
+  --color-pastel-pink-700: #b87c8e;
+
+  --color-pastel-yellow-300: #fdf3c1;
+  --color-pastel-yellow-500: #e0d691;
+  --color-pastel-yellow-700: #c4b66a;
 }
