@@ -3,15 +3,31 @@
   themes: light --default;
 }
 
+/* Like 1vw, but stops growing once the page reaches its max width (`max-w-page`), so layouts
+   sized with it keep their proportions on very wide screens */
+:root {
+  --page-vw: min(1vw, 19.2px);
+}
+
 @theme {
   --font-display: "Cherry Bomb One", system-ui, sans-serif;
   --font-sans: "Fredoka", ui-sans-serif, system-ui, sans-serif;
 
+  /* The page stops widening at the 1920px the designs are drawn at */
+  --container-page: 120rem;
+  --spacing-gutter: calc(5 * var(--page-vw));
+
   /* Fluid type: scales with whichever viewport dimension is tighter */
-  --text-nav: clamp(1.25rem, min(2.9vw, 5.5vh), 3.5rem);
-  --text-hero: clamp(1.75rem, min(3vw, 6vh), 3.75rem);
-  --text-hero-sub: clamp(1.125rem, min(2.25vw, 4.5vh), 2.75rem);
-  --text-cta: clamp(1rem, min(1.6vw, 3.2vh), 2rem);
+  --text-nav: clamp(1.25rem, min(calc(2.9 * var(--page-vw)), 5.5vh), 3.5rem);
+  --text-hero: clamp(1.75rem, min(calc(3 * var(--page-vw)), 6vh), 3.75rem);
+  --text-hero-sub: clamp(1.125rem, min(calc(2.25 * var(--page-vw)), 4.5vh), 2.75rem);
+  --text-cta: clamp(1rem, min(calc(1.6 * var(--page-vw)), 3.2vh), 2rem);
+
+  /* Content type: scales with the width of the nearest @container */
+  --text-section-title: clamp(1.5rem, 3.3cqw, 4rem);
+  --text-card-title: clamp(1.25rem, 2cqw, 2.5rem);
+  --text-card-heading: clamp(1.375rem, 2.5cqw, 3rem);
+  --text-card-body: clamp(1rem, 1.7cqw, 2rem);
 
   --color-chocolate-300: #b88e80;
   --color-chocolate-500: #7a5547;

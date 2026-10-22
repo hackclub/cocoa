@@ -1,24 +1,92 @@
 ---
 import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
+import Card from "../components/Card.astro";
+import Outline from "../components/Outline.astro";
+import WobblyImage from "../components/WobblyImage.astro";
+import { cubic, polyline, wobblyLine } from "../lib/wobble";
 import logo from "../assets/cocoa_logo_1.png";
 import map from "../assets/map_placeholder.png";
+import photoFriends from "../assets/image_1.png";
+import photoJam from "../assets/image_2.png";
+import scrapyard from "../assets/scrapyard.png";
+import daydream from "../assets/daydream.png";
+import campfire from "../assets/campfire.png";
+
+// Hand-drawn arrows: a curved line plus a head for each
+const mapArrow = [
+  wobblyLine(cubic([6, 6], [10, 90], [180, 130], [292, 48]), 5, 200),
+  wobblyLine(polyline([264, 45], [292, 48], [285, 75]), 5, 201),
+];
+const stepsArrow = [
+  wobblyLine(cubic([8, 30], [60, -8], [190, 10], [172, 188]), 7, 300),
+  wobblyLine(polyline([150, 168], [172, 190], [196, 176]), 7, 301),
+];
+const eventsArrow = [
+  wobblyLine(cubic([315, 50], [260, -5], [60, -10], [30, 170]), 6, 400),
+  wobblyLine(polyline([6, 150], [30, 176], [52, 148]), 6, 401),
+];
 
 const navLinks = [
   { label: "About", href: "#about" },
   { label: "Host an event", href: "#host" },
   { label: "FAQ", href: "#faq" },
 ];
+
+const photos = {
+  friends: {
+    src: photoFriends,
+    alt: "A group of teenagers smiling around a table of food at a Hack Club event",
+  },
+  jam: {
+    src: photoJam,
+    alt: "A room full of teenagers coding on laptops at a Hack Club event",
+  },
+};
+
+const steps = [
+  { text: "Sign up for a Cocoa event near you!", photo: photos.friends },
+  { text: "Bring your friends along (or make new ones on the day)!", photo: photos.jam },
+  { text: "Learn from our workshops, enjoy free food, snacks and merch!", photo: photos.friends },
+  {
+    text: "Build your own customisable corner of the internet, and share with the world!",
+    photo: photos.jam,
+  },
+];
+
+const events = [
+  {
+    name: "Scrapyard",
+    href: "https://scrapyard.hackclub.com",
+    text: "Build wacky stuff, get wacky prizes! In-person hackathon in 70+ cities",
+    photo: scrapyard,
+    alt: "Teens laughing around a table of laptops and snacks at Scrapyard Busan",
+  },
+  {
+    name: "Daydream",
+    href: "https://daydream.hackclub.com",
+    text: "Student led game jams in 200 cities globally, from London to NYC to Sydney!",
+    photo: daydream,
+    alt: "Teens gathered excitedly around a laptop at a Daydream game jam",
+  },
+  {
+    name: "Campfire",
+    href: "https://campfire.hackclub.com",
+    text: "Our largest game yet! 10k teens, 1 weekend, making games at the same time!",
+    photo: campfire,
+    alt: "Teens working together on laptops at a Campfire event",
+  },
+];
 ---
 
 <Layout>
   <div
-    class="mx-auto flex min-h-svh max-w-screen-2xl flex-col gap-[6vh] px-[5vw] py-[4vh]"
+    class="mx-auto flex min-h-svh max-w-page flex-col gap-[6vh] px-gutter py-[4vh]"
   >
     <header
       class="flex flex-col-reverse items-center gap-[3vh] lg:flex-row lg:items-start lg:justify-between"
     >
-      <h1 class="w-4/5 max-w-sm lg:mt-[5vh] lg:w-[min(31vw,63vh)] lg:max-w-none">
+      <h1 class="w-4/5 max-w-sm lg:mt-[5vh] lg:w-[min(calc(31*var(--page-vw)),63vh)] lg:max-w-none">
         <a href="/">
           <Image src={logo} alt="Hack Club Cocoa" loading="eager" class="h-auto w-full" />
         </a>
@@ -68,8 +136,10 @@ const navLinks = [
         </p>
 
         <form
-          class="flex w-full max-w-[24em] items-center gap-2 rounded-full border-[0.2em] border-chocolate-700 bg-chocolate-300 p-[0.25em] pl-[0.9em] text-cta font-semibold"
+          class="relative isolate flex w-full max-w-[24em] items-center gap-2 p-[0.45em] pl-[1.1em] text-cta font-semibold"
         >
+          {/* rx matches half the form's height, giving a pill shape */}
+          <Outline class="[rx:1.65em] [stroke-width:0.25em]" />
           <label for="email" class="sr-only">Email address</label>
           <input
             id="email"
@@ -88,27 +158,151 @@ const navLinks = [
         </form>
       </section>
 
-      <figure class="relative w-full max-w-md lg:w-[min(27vw,55vh)] lg:max-w-none lg:shrink-0">
+      <figure class="relative w-full max-w-md lg:w-[min(calc(27*var(--page-vw)),55vh)] lg:max-w-none lg:shrink-0">
         <svg
           viewBox="0 0 300 120"
-          class="absolute right-full bottom-[17%] mr-[18%] hidden w-[58%] text-chocolate-500 lg:block"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+          class="absolute right-full bottom-[17%] mr-[18%] hidden w-[58%] overflow-visible text-chocolate-500 lg:block"
+          fill="currentColor"
           aria-hidden="true"
         >
-          <path d="M6 6C10 90 180 130 292 48" />
-          <path d="M264 45L292 48L285 75" />
+          {mapArrow.map((d) => <path d={d} />)}
         </svg>
 
-        <Image
+        <WobblyImage
           src={map}
           alt="Map of the US and Canada showing Cocoa event locations"
-          class="h-auto w-full rounded-[clamp(1rem,2vw,2rem)] border-[clamp(3px,0.35vw,6px)] border-chocolate-700"
+          radius={28}
+          strokeWidth={9}
+          seed={100}
+          class="w-full"
         />
       </figure>
     </main>
   </div>
+
+  <section id="about" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+    <div
+      class="mx-auto flex max-w-2xl flex-col items-center gap-[6vh] lg:max-w-none lg:flex-row lg:items-end lg:justify-between lg:gap-[4cqw]"
+    >
+      <div class="flex w-full flex-col items-start gap-[6vh] lg:w-[54%] lg:gap-[5cqw]">
+        <Card class="w-full lg:w-[92%]">
+          <h2 class="mb-[0.75em] font-display text-card-title leading-tight">What’s Cocoa?</h2>
+          <p class="text-card-body leading-snug">
+            Learn how to build your first cosy corner of the internet! Come along to one of our 20+
+            website jams across the US and Canada, and we’ll show you how! Make lifelong friends on
+            the day, and invite your own to pop along too!
+          </p>
+        </Card>
+
+        <div class="grid w-full grid-cols-2 items-center gap-[4cqw] lg:gap-[3cqw]">
+          <Image {...photos.friends} sizes="(min-width: 1024px) 27vw, 50vw" class="h-auto w-full" />
+          <Image {...photos.jam} sizes="(min-width: 1024px) 27vw, 50vw" class="h-auto w-full" />
+        </div>
+      </div>
+
+      <Card class="w-full lg:top-[3cqw] lg:w-[39%]">
+        <h2 class="mb-[0.75em] font-display text-card-title leading-tight">
+          What’s a personal website?
+        </h2>
+        <p class="text-card-body leading-snug">
+          Personal websites are special, they’re your customisable corner of the internet!
+        </p>
+        <p class="mt-[1.3em] text-card-body leading-snug">
+          They are super easy to learn how to make. Never coded before? Not a designer? Not a clue
+          where to get started? No worries, we’ll help you learn how!
+        </p>
+      </Card>
+    </div>
+  </section>
+
+  <section id="get-involved" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+    <div class="mx-auto flex max-w-2xl items-start lg:max-w-none">
+      <Card class="w-full lg:w-[56%]">
+        <h2 class="font-display text-section-title leading-tight">
+          Here’s how you can get involved!
+        </h2>
+      </Card>
+
+      <svg
+        viewBox="0 0 200 200"
+        class="mt-[2.5cqw] ml-[7%] hidden w-[10%] overflow-visible text-chocolate-700 lg:block"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        {stepsArrow.map((d) => <path d={d} />)}
+      </svg>
+    </div>
+
+    {/* Steps zigzag on desktop: odd steps swap columns, and dense packing fills the gaps */}
+    <div
+      class="mx-auto mt-[6vh] grid max-w-xl grid-cols-1 items-center gap-[4vh] lg:mt-[3cqw] lg:w-[66%] lg:max-w-none lg:grid-flow-row-dense lg:grid-cols-2 lg:gap-x-[5cqw] lg:gap-y-[1cqw]"
+    >
+      {
+        steps.map(({ text, photo }, i) => (
+          <>
+            <Card class={i % 2 === 1 ? "lg:col-start-2" : undefined}>
+              <h3 class="mb-[0.6em] font-display text-card-title leading-tight">Step {i + 1}</h3>
+              <p class="text-card-body leading-snug">{text}</p>
+            </Card>
+            <Image
+              {...photo}
+              sizes="(min-width: 1024px) 26vw, 80vw"
+              class:list={[
+                "mx-auto h-auto w-4/5 lg:w-[78%]",
+                i % 2 === 1 && "lg:col-start-1",
+              ]}
+            />
+          </>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="past-events" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+    <div class="mx-auto flex max-w-2xl items-start justify-end lg:max-w-none">
+      <svg
+        viewBox="0 0 320 190"
+        class="mt-[3cqw] mr-[3cqw] hidden w-[18%] overflow-visible text-chocolate-700 lg:block"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        {eventsArrow.map((d) => <path d={d} />)}
+      </svg>
+
+      <Card class="w-full lg:w-[64%]">
+        <h2 class="font-display text-card-heading leading-snug">
+          Hack Club has helped teens organize hundreds of events globally! Check out some past
+          events
+        </h2>
+      </Card>
+    </div>
+
+    <ul
+      class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[4vh] md:max-w-none md:grid-cols-3 md:gap-[3.5cqw] lg:mt-[4cqw] lg:w-[88%]"
+    >
+      {
+        events.map(({ name, href, text, photo, alt }, i) => (
+          <li>
+            <a
+              href={href}
+              class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform hover:-rotate-1 hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+            >
+              <Card class="flex h-full flex-col items-center gap-[0.9em] text-center text-card-body">
+                <h3 class="font-display text-card-heading leading-tight">{name}</h3>
+                <WobblyImage
+                  src={photo}
+                  alt={alt}
+                  radius={30}
+                  strokeWidth={6}
+                  seed={500 + i}
+                  class="w-[85%]"
+                />
+                <p class="leading-snug">{text}</p>
+              </Card>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </Layout>
