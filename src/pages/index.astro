@@ -54,6 +54,100 @@ const steps = [
   },
 ];
 
+// Answers are trusted HTML written here, so they can include links
+const faqColumns = [
+  [
+    {
+      question: "What is Cocoa?",
+      answer:
+        "Cocoa is a beginner friendly in-person event running in 20+ cities across the US and Canada. Teens come together, build lifelong friendships, and make their first website together, with the help of our workshops, resources, and mentors!",
+    },
+    {
+      question: "Who can come?",
+      answer:
+        "Any teen aged between 13 and 18, no prior experience required! You don’t need to be a member of Hack Club, or belong to one of our coding clubs!",
+    },
+    {
+      question: "Is it really free?",
+      answer:
+        "Yes! Hack Club is a 501(c)(3) nonprofit that helps teens build real, technical projects at no cost! Food, snacks, merch, and good vibes are all included!",
+    },
+    {
+      question: "I’ve never coded before, is this event for me?",
+      answer:
+        "Yes! Cocoa is designed and targeted for beginners! We’ll have workshops on the day, designed to help you through your first coding project - a personal website. Our friendly event organisers will also be on hand to help answer questions, and mentor you throughout the day!",
+    },
+    {
+      question: "What will I make?",
+      answer:
+        "By the end of Cocoa, you will have designed and built your first personal website, published on the internet for all to see!",
+    },
+    {
+      question: "What should I bring with me?",
+      answer:
+        "You’ll need to bring a Laptop, charger, and of course, yourself! We’ll bring the food, snacks, merch, and good vibes! Please note, we are unable to loan any equipment on the day, so make sure you bring everything you’ll need!",
+    },
+    {
+      question: "Can I work in a team?",
+      answer:
+        "Cocoa will run a little differently to previous satellite events by Hack Club. Personal websites are personal by their very nature, and everyone will make their own website!",
+    },
+    {
+      question: "Where are the events running?",
+      answer:
+        'Cocoa is running across 20+ cities across the US and Canada, <a href="#map">scroll up to see the map</a> of where all our events are located!',
+    },
+    {
+      question: "How do I signup?",
+      answer:
+        '<a href="#email">Sign up with your email</a> on the Cocoa website (you’re already here!), then pick the event that’s closest to you!',
+    },
+  ],
+  [
+    {
+      question: "What if my parents are worried?",
+      // TODO: link "parents guide" once the guide has a URL
+      answer:
+        'We’re happy to help! We understand that parents and guardians will have many questions about Cocoa, and we’d love to help answer them! We have a parents guide, and if your parent or guardian can’t find the answer to their question, or just wants to speak to an adult, they are more than welcome to <a href="mailto:cocoa@hackclub.com">drop us an email</a> and we’ll get in touch!',
+    },
+    {
+      question: "Can I organise a Cocoa event?",
+      answer:
+        "Anyone in the US and Canada can apply to organize a Cocoa event! Events and their point of contact will be handpicked from the pool of applications, with priority given to teams with past experience running events or building personal websites.<br /><br />Never ran an event before? We’re looking for enthusiasm above all else, so please still apply!",
+    },
+    {
+      question: "Why should I organize an event?",
+      answer:
+        "Cocoa gives you a unique opportunity to make a difference in your community, and help introduce people to the magic of Hack Club and learning how to code. Leading an event is hard, but we’re here to help support and guide you throughout the process!",
+    },
+    {
+      question: "What is the timeline for organizing?",
+      answer:
+        "You’ll get approximately two months to plan your event, starting from when events are confirmed on the 9th of November 2026, to the event running between the 9th and 10th of January in 2027.",
+    },
+    {
+      question: "Can I earn volunteering hours?",
+      answer:
+        "Many schools across the country accept the hours spent organizing events as community service! We’re happy to provide documentation if your school needs it!",
+    },
+    {
+      question: "Can I join an existing organizing team?",
+      answer:
+        "Once we’ve hand picked our events and points of contacts (POCs), you are welcome to reach out directly to the POC for the event’s organizing team to ask to join!",
+    },
+    {
+      question: "How is my event funded?",
+      answer:
+        "Funding is released once you’ve reached 25 signups and confirmed your event’s venue. Funding is paid into your event’s HCB account per signup automatically from then on!",
+    },
+    {
+      question: "I still have questions!",
+      answer:
+        'Feel free to drop any questions in #cocoa on the <a href="https://hackclub.com/slack">Hack Club Slack</a>, #cocoa-organisers for event orgs, or email us at <a href="mailto:cocoa@hackclub.com">cocoa@hackclub.com</a>!',
+    },
+  ],
+];
+
 const events = [
   {
     name: "Scrapyard",
@@ -158,7 +252,7 @@ const events = [
         </form>
       </section>
 
-      <figure class="relative w-full max-w-md lg:w-[min(calc(27*var(--page-vw)),55vh)] lg:max-w-none lg:shrink-0">
+      <figure id="map" class="relative w-full max-w-md lg:w-[min(calc(27*var(--page-vw)),55vh)] lg:max-w-none lg:shrink-0">
         <svg
           viewBox="0 0 300 120"
           class="absolute right-full bottom-[17%] mr-[18%] hidden w-[58%] overflow-visible text-chocolate-500 lg:block"
@@ -304,5 +398,53 @@ const events = [
         ))
       }
     </ul>
+  </section>
+
+  <section id="faq" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+    <Card class="mx-auto w-full max-w-2xl text-center lg:w-[40%] lg:max-w-none">
+      <h2 class="font-display text-card-heading leading-tight">Frequently Asked Questions</h2>
+    </Card>
+
+    {/*
+      Separate column stacks, so opening a question only moves the ones below it. Each outline
+      sits outside its <details>, which hides everything but the summary while closed.
+    */}
+    <div
+      class="mx-auto mt-[6vh] flex max-w-2xl flex-col gap-[clamp(1rem,3.7cqw,4rem)] lg:mt-[7cqw] lg:w-[93%] lg:max-w-none lg:flex-row lg:items-start lg:gap-x-[7cqw]"
+    >
+      {
+        faqColumns.map((faqs) => (
+          <div class="flex flex-1 flex-col gap-[clamp(1rem,3.7cqw,4rem)]">
+            {faqs.map(({ question, answer }) => (
+              <div class="relative isolate text-card-body text-white">
+                <Outline class="[rx:clamp(1rem,1.5cqw,1.75rem)] [stroke-width:clamp(5px,0.4cqw,8px)]" />
+                <details class="group">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-[1em] px-[clamp(1rem,1.6cqw,2rem)] py-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                    <span class="font-semibold group-has-[summary:focus-visible]:underline">
+                      {question}
+                    </span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      class="size-[1em] shrink-0 transition-transform group-open:rotate-180"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 5H21L12 20Z" />
+                    </svg>
+                  </summary>
+                  <p
+                    class="px-[clamp(1rem,1.6cqw,2rem)] pb-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-pastel-blue-300"
+                    set:html={answer}
+                  />
+                </details>
+              </div>
+            ))}
+          </div>
+        ))
+      }
+    </div>
   </section>
 </Layout>
