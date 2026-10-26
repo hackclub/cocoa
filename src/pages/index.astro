@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
 import Card from "../components/Card.astro";
 import Outline from "../components/Outline.astro";
+import Footer from "../components/Footer.astro";
 import WobblyImage from "../components/WobblyImage.astro";
 import { cubic, polyline, wobblyLine } from "../lib/wobble";
 import logo from "../assets/cocoa_logo_1.png";
@@ -447,4 +448,6 @@ const events = [
       }
     </div>
   </section>
+
+  <Footer />
 </Layout>

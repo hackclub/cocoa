@@ -115,6 +115,24 @@ export function polyline(...corners: Point[]): Point[] {
 }
 
 /**
+ * A `width` × `height` strip with a hand-drawn top edge and a flat bottom, for blending the top
+ * of a coloured block into the page. The edge wanders across the strip's full height.
+ */
+export function wobblyEdge(width: number, height: number, seed: number) {
+  const rand = random(seed);
+  const lumps = loopNoise(Math.round(width / 140), rand);
+  const scallops = loopNoise(Math.round(width / 10), rand);
+  const steps = Math.ceil(width / 3);
+
+  const edge = Array.from({ length: steps + 1 }, (_, i): Point => {
+    const u = i / steps;
+    return [u * width, (height / 2) * (1 + lumps(u) * 0.7 + scallops(u) * 0.2)];
+  });
+
+  return toPath([...edge, [width, height], [0, height]]);
+}
+
+/**
  * How far each edge of a line sits from its centreline, `u` of the way along it: both edges
  * shift together with the lumps, the gap between them varies a little, and each edge gets its
  * own scallops.
