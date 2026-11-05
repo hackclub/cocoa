@@ -9,6 +9,8 @@ in-person events across the US and Canada. A single-page Astro 7 site styled wit
 - `npm run build`: production build into `dist/` (there are no tests, so this is the check that
   the site compiles)
 - `npm run preview`: serve the last build
+- `npm start`: run the built server in production (`dist/server/entry.mjs`). It's a Node
+  service, not a static site: it needs `HOST=0.0.0.0` and `PORT` in the host's environment
 - `npm run seed`: fill an empty Airtable base with test data
 - `npm run schema`: print the live Airtable schema (read-only)
 
