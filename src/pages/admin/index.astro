@@ -1,0 +1,82 @@
+---
+import AppLayout from "../../layouts/AppLayout.astro";
+import AppCard from "../../components/app/AppCard.astro";
+import PageTitle from "../../components/app/PageTitle.astro";
+import Stat from "../../components/app/Stat.astro";
+import {
+  FUNDING_SIGNUP_GOAL,
+  displayName,
+  getAttendees,
+  getEvents,
+  getOrganizers,
+  isFunded,
+  isVenueConfirmed,
+} from "../../lib/data";
+import { can, getUser } from "../../lib/session";
+
+const user = await getUser(Astro);
+if (!user || !can.useAdmin(user.accountType)) return Astro.redirect("/organizers");
+
+const [events, attendees, organizers] = await Promise.all([getEvents(), getAttendees(), getOrganizers()]);
+
+const rows = events
+  .map((event) => {
+    const signups = attendees.filter((a) => a.eventId === event.id).length;
+    const poc = organizers.find((o) => o.accountType === "Point of Contact" && o.eventIds.includes(event.id));
+    return { event, signups, poc, venue: isVenueConfirmed(event), funded: isFunded(event, signups) };
+  })
+  .toSorted((a, b) => b.signups - a.signups);
+
+const links = [{ label: "Events", href: "/admin" }];
+---
+
+<AppLayout title="Admin" user={user} links={links} home="/admin">
+  <PageTitle title="All events" description="Every Cocoa event at a glance." />
+
+  <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+    <Stat label="Events" value={events.length} />
+    <Stat label="Signups" value={attendees.length} />
+    <Stat label="Venues confirmed" value={rows.filter((r) => r.venue).length} note={`of ${events.length}`} />
+    <Stat label="Funded" value={rows.filter((r) => r.funded).length} note={`of ${events.length}`} />
+  </div>
+
+  <AppCard tone="light">
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>City</th>
+            <th>Point of contact</th>
+            <th>Signups</th>
+            <th>Venue</th>
+            <th>Funding</th>
+            <th><span class="sr-only">Open</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map(({ event, signups, poc, venue, funded }) => (
+              <tr class="row-hover">
+                <td class="font-display text-lg">{event.city}</td>
+                <td class="whitespace-nowrap">
+                  {poc ? <a href={`mailto:${poc.email}`} class="link hover:text-chocolate-700">{displayName(poc)}</a> : <span class="text-chocolate-300">None yet</span>}
+                </td>
+                <td>
+                  <div class="flex min-w-36 items-center gap-3">
+                    <progress class="progress w-20" value={Math.min(signups, FUNDING_SIGNUP_GOAL)} max={FUNDING_SIGNUP_GOAL} aria-label={`${event.city} signups towards funding`}></progress>
+                    <span class="tabular-nums">{signups}/{FUNDING_SIGNUP_GOAL}</span>
+                  </div>
+                </td>
+                <td>{venue ? <span class="badge badge-primary">Confirmed</span> : <span class="badge badge-ghost">Not yet</span>}</td>
+                <td>{funded ? <span class="badge badge-primary">Released</span> : <span class="badge badge-ghost">Locked</span>}</td>
+                <td class="text-right">
+                  <a href={`/organizers/${event.id}`} class="btn btn-primary whitespace-nowrap">Open</a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </AppCard>
+</AppLayout>

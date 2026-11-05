@@ -1,0 +1,106 @@
+---
+import OrganizerLayout from "../../../layouts/OrganizerLayout.astro";
+import AppCard from "../../../components/app/AppCard.astro";
+import PageTitle from "../../../components/app/PageTitle.astro";
+import RoleBadge from "../../../components/app/RoleBadge.astro";
+import { displayName, getStaff } from "../../../lib/data";
+import { can, loadEventPage } from "../../../lib/session";
+
+const page = await loadEventPage(Astro);
+if (page instanceof Response) return page;
+const { user, event, events } = page;
+
+const canManage = can.manageStaff(user.accountType);
+const order = ["Point of Contact", "Organizer", "Volunteer", "HQ Staff"];
+const staff = (await getStaff(event.id)).toSorted(
+  (a, b) => order.indexOf(a.accountType) - order.indexOf(b.accountType) || displayName(a).localeCompare(displayName(b)),
+);
+---
+
+<OrganizerLayout title="Staff" user={user} event={event} events={events}>
+  <PageTitle title="Staff" description={`Everyone running Cocoa ${event.city}.`}>
+    {
+      canManage && (
+        <button slot="actions" type="button" class="btn btn-primary text-lg" onclick="document.getElementById('invite').showModal()">
+          Invite someone
+        </button>
+      )
+    }
+  </PageTitle>
+
+  <AppCard tone="light">
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Email</th>
+            <th>Phone</th>
+            {canManage && <th><span class="sr-only">Actions</span></th>}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            staff.map((person) => (
+              <tr>
+                <td class="font-semibold whitespace-nowrap">
+                  {displayName(person)}
+                  {person.id === user.id && <span class="font-normal text-chocolate-300"> (you)</span>}
+                </td>
+                <td><RoleBadge role={person.accountType} /></td>
+                <td><a href={`mailto:${person.email}`} class="link hover:text-chocolate-700">{person.email}</a></td>
+                <td class="whitespace-nowrap">{person.phone ?? "—"}</td>
+                {canManage && (
+                  <td class="text-right">
+                    {/* TODO: unlink them from the event with an Action, after a confirmation */}
+                    {person.id !== user.id && person.accountType !== "Point of Contact" && (
+                      <button type="button" class="btn btn-ghost text-chocolate-700 hover:bg-pastel-pink-300">
+                        Remove
+                      </button>
+                    )}
+                  </td>
+                )}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </AppCard>
+
+  {
+    canManage && (
+      <dialog id="invite" class="modal">
+        <div class="modal-box overflow-visible bg-transparent p-0">
+          <AppCard tone="light">
+            <h2 class="font-display text-app-heading">Invite someone</h2>
+            <p class="mt-1">They’ll get access once they sign in with Hack Club Auth using this email.</p>
+            {/* TODO: create or link their Organizers record with an Action */}
+            <form method="post" class="mt-2 flex flex-col">
+              <fieldset class="fieldset text-base">
+                <label for="invite-email" class="fieldset-legend">Email</label>
+                <input id="invite-email" name="email" type="email" required class="input w-full" placeholder="friend@example.com" />
+              </fieldset>
+              <fieldset class="fieldset text-base">
+                <label for="invite-role" class="fieldset-legend">Role</label>
+                <select id="invite-role" name="accountType" class="select w-full">
+                  <option>Organizer</option>
+                  <option>Volunteer</option>
+                </select>
+                <p class="label text-sm whitespace-normal">Volunteers help on the day and can’t see medical information.</p>
+              </fieldset>
+              <div class="modal-action text-lg font-semibold">
+                <button type="submit" formmethod="dialog" formnovalidate class="btn btn-ghost">Cancel</button>
+                <button type="submit" class="btn btn-primary">Send invite</button>
+              </div>
+            </form>
+          </AppCard>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+          <button>Close</button>
+        </form>
+      </dialog>
+    )
+  }
+</OrganizerLayout>

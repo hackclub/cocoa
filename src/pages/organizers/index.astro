@@ -1,0 +1,28 @@
+---
+import AppBase from "../../layouts/AppBase.astro";
+import AppCard from "../../components/app/AppCard.astro";
+import { getUser, getUserEvents } from "../../lib/session";
+
+const tabs = ["details", "staff", "attendees", "funding"];
+
+// TODO: send signed-out visitors to Hack Club Auth
+const user = await getUser(Astro);
+const events = user ? await getUserEvents(user) : [];
+
+// Opens the event picked in the sidebar switcher (on the same tab), or the user's first event
+const event = events.find((e) => e.id === Astro.url.searchParams.get("event")) ?? events[0];
+const tab = Astro.url.searchParams.get("tab") ?? "";
+if (event) return Astro.redirect(`/organizers/${event.id}${tabs.includes(tab) ? `/${tab}` : ""}`);
+---
+
+<AppBase title="Not on a team yet · Cocoa">
+  <main class="@container mx-auto flex min-h-svh max-w-xl flex-col justify-center px-4 py-12">
+    <AppCard class="text-center">
+      <h1 class="font-display text-app-title leading-tight">You’re not on a team yet</h1>
+      <p class="mt-4 text-lg leading-snug">
+        Once a point of contact adds you to their event, it’ll show up here. If you think this is a
+        mistake, email <a href="mailto:cocoa@hackclub.com" class="link hover:text-pastel-blue-300">cocoa@hackclub.com</a>.
+      </p>
+    </AppCard>
+  </main>
+</AppBase>

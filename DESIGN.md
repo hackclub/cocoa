@@ -12,8 +12,9 @@ bubbly display font and outlines that look drawn by hand.
 
 New sections usually arrive as a screenshot of a Figma frame. When implementing one:
 
-- **The checkered background is a placeholder.** Ignore it and use plain white (`bg-white`, set on
-  `<body>`). Coloured blocks that are part of the design, like the footer, keep their colour.
+- **The checkered background is a placeholder.** The real background is the painted art in
+  `SiteBackground` (see [Background](#background)). Don't give new sections a background of
+  their own. Coloured blocks that are part of the design, like the footer, keep their colour.
 - **Figma frames are 1920px wide.** Measure positions and sizes against 1920 and convert them to
   proportions (see [Sizing](#sizing-and-responsiveness)), never fixed pixels.
 - **Make it responsive across the full range:** small phones (~320px), tablets, laptops, 1920
@@ -35,6 +36,7 @@ New sections usually arrive as a screenshot of a Figma frame. When implementing 
 - [Astro](https://astro.build) 7 with a single page, [src/pages/index.astro](src/pages/index.astro).
 - Tailwind CSS v4, configured in CSS in [src/styles/global.css](src/styles/global.css) (`@theme`).
   There is no `tailwind.config` file.
+- daisyUI 5 for standard components, themed to Cocoa (see [daisyUI](#daisyui)).
 - Node 24 (pinned in `.nvmrc` and `.node-version`; Astro needs ≥ 22.23.4).
 - Images go in `src/assets` and are rendered with Astro's `<Image>` (or `WobblyImage`, below) so
   they're optimised.
@@ -45,16 +47,34 @@ Use the theme tokens, never raw hex values.
 
 | Token | Hex | Used for |
 | --- | --- | --- |
-| `chocolate-300` | `#b88e80` | Card fills, secondary text on white (the hero date line) |
-| `chocolate-500` | `#7a5547` | Default text colour, the footer background, the hero arrow |
+| `chocolate-300` | `#b88e80` | Card fills. Too faint for text on the painted background |
+| `chocolate-500` | `#7a5547` | Default text colour, the footer background, the hero arrow, the hero date line and its star |
 | `chocolate-700` | `#5c3d31` | Every outline, the arrows, hover text on white |
 | `pastel-blue-300` / `500` / `700` | `#c4dfe4` / `#a3b8bd` / `#819598` | Primary button fill / hover / border, link hover colour on dark backgrounds |
 | `pastel-yellow-300` | `#fdf3c1` | Headings on the brown footer |
-| `pastel-yellow-700` | `#c4b66a` | The sparkle icon in the hero |
+| `pastel-yellow-700` | `#c4b66a` | Available, not used on the homepage (daisyUI's `warning`) |
 | `pastel-pink-*` | `#f0a5b8` … | Available, not used yet |
 
 - Text on brown fills (cards, footer) is **white**. Use `text-white/85` or `/75` for quieter text.
-- The page background is white.
+- The page sits on the painted background (pink sky to snow). Text straight on it is
+  `chocolate-500` or darker; anything longer goes in a `Card`.
+
+## Background
+
+The painted art (`src/assets/site-bg.png`, 2560 × 8085) is drawn by
+[SiteBackground.astro](src/components/SiteBackground.astro) behind everything above the footer.
+
+- **It covers the page and keeps its top**, so the sky is always behind the hero, like
+  `background-size: cover; background-position: top`. The art is about 1:3.2, close to the page
+  from 1440 to 1920 wide. Phones and tablets are much taller, so they show a strip down the
+  middle. Very wide screens lose some snow at the bottom.
+- **The bottom fades to white** into the gap above the footer, wherever the art gets cut.
+- **It's an optimised `<picture>`, not a CSS background:** AVIF with a WebP fallback, a centre
+  crop for screens under 768 and under 1280 (they never show the sides), and 1920 or 2560 wide on
+  desktops. That's 70–230 kB instead of the 7.4 MB PNG. If the art changes, keep the file name
+  or update the import, and check the crops still cover the middle of the picture.
+- **The art is busy**, so check new text on it at 375, 1440 and 2560 wide, where different parts
+  of the picture sit behind each section.
 
 ## Typography
 
@@ -79,8 +99,8 @@ Use the type tokens instead of picking sizes:
 ## Sizing and responsiveness
 
 - **The page stops widening at 1920px.** Each section's wrapper uses
-  `mx-auto max-w-page px-gutter`. Beyond 1920 the 1920 layout is shown centred with white space
-  either side. That's intentional and fixes layouts breaking on large monitors.
+  `mx-auto max-w-page px-gutter`. Beyond 1920 the 1920 layout is shown centred, with the painted
+  background still filling the full width. That's intentional and fixes layouts breaking on large monitors.
 - **Use `--page-vw` instead of `vw`** for anything that should scale with the page width. It acts
   like `1vw` but stops at 1920px. Raw `vw` keeps growing and breaks the layout on wide screens.
   For example: `lg:w-[min(calc(27*var(--page-vw)),55vh)]`.
@@ -131,20 +151,64 @@ Notes:
 - **Some photos already have their frames drawn in** (`image_1.png`, `image_2.png`): use those
   with a plain `<Image>`. Plain rectangular photos (the event photos) get `WobblyImage`.
 
+## daisyUI
+
+daisyUI is set up with a single custom theme, `cocoa`, in [src/styles/global.css](src/styles/global.css).
+It's the only theme (the stock ones are off), so **any daisyUI component already uses the Cocoa
+palette**. Reach for daisyUI for standard UI (buttons, inputs, collapses, badges, modals, tooltips,
+alerts…) instead of building it from scratch, and keep the wobbly components for anything outlined.
+
+The theme maps daisyUI's colour roles to Cocoa tokens (it references them, so change a colour in
+`@theme` and daisyUI follows):
+
+| daisyUI role | Cocoa token | Meaning here |
+| --- | --- | --- |
+| `base-100` / `200` / `300` | white / `pastel-yellow-300` / `pastel-yellow-500` | Page and soft surfaces |
+| `base-content` | `chocolate-500` | Default text |
+| `primary` | `pastel-blue-300` (text `chocolate-700`) | Main call to action |
+| `secondary` | `chocolate-300` (text white) | Card-coloured elements |
+| `accent` | `pastel-yellow-300` (text `chocolate-700`) | Highlights |
+| `neutral` | `chocolate-700` (text white) | Dark elements, outlines |
+| `info` / `success` / `warning` / `error` | `pastel-blue-300` / `pastel-yellow-500` / `pastel-yellow-700` / `pastel-pink-300` | States (the palette has no green or red) |
+
+The shape settings:
+- Fields and buttons are pills: `--radius-field: 9999px`.
+- Boxes have `1.75rem` corners.
+- Borders are `2px`.
+- Shadows and grain are off (`--depth: 0`, `--noise: 0`), to keep the look flat and hand-made.
+
+A few component defaults are adjusted below the theme, in `@layer utilities` inside `:where()`.
+They beat daisyUI's own styles but have no specificity, so **a Tailwind class on the element
+always wins**:
+
+- **`.btn` scales with its text** (`height: auto`, padding and border in `em`) instead of
+  daisyUI's fixed heights. Size a button by setting the font size on it or its parent (for
+  example `text-cta`), not with `btn-sm`/`btn-lg`.
+- **`.btn-primary`** gets the `pastel-blue-700` border and `pastel-blue-500` hover.
+- **`.collapse`** has no radius or padding of its own. The markup sets them to match the
+  hand-drawn outline drawn around it.
+- **`.link`** underlines sit 2px below the text.
+
+If you add a component that doesn't look Cocoa out of the box, add a default for it here the same
+way, rather than repeating the same classes on every use.
+
 ## Components and patterns
 
 - **Section headings** sit in their own `Card`, as in "Here's how you can get involved!",
   "Frequently Asked Questions" and the past-events heading.
-- **Primary button:** pill, `bg-pastel-blue-300`, `border-[0.12em] border-pastel-blue-700`,
-  `text-chocolate-700`, `hover:bg-pastel-blue-500`.
-- **Secondary button on brown:** pill with a white border, filled white on hover.
+- **Primary button:** `btn btn-primary`.
+- **Secondary button on brown:** `btn btn-outline border-white text-white hover:border-white
+  hover:bg-white hover:text-chocolate-700`.
 - **Link hover:**
   - Text on brown turns `pastel-blue-300`. List links also slide `translate-x-1`.
   - Inline credit links draw an underline in from the left.
   - Link cards tilt and grow slightly (`hover:-rotate-1 hover:scale-[1.02]`).
 - **Keyboard focus** must be visible wherever hover is styled (`focus-visible:` variants).
-- **Expandable content** uses native `<details>`/`<summary>`, with no JavaScript. Separate column
-  stacks keep opening one item from shifting the other column.
+- **Expandable content** is a daisyUI collapse on native `<details>`/`<summary>`
+  (`collapse`, `collapse-title`, `collapse-content`). It needs no JavaScript and animates open.
+  Separate column stacks keep opening one item from shifting the other column. Give a group's
+  `<details>` the same `name` (the FAQ uses `name="faq"`) so only one is open at a time.
+- **Links inside HTML strings** (FAQ answers) are styled from the parent with `[&_a]:link`.
 - **Copy in data arrays** (`steps`, `events`, `faqColumns`, `linkGroups`) in the page frontmatter,
   so editing content doesn't mean touching markup. FAQ answers are trusted HTML strings
   (`set:html`) so they can hold links.
@@ -156,8 +220,9 @@ Notes:
 - Every image needs real alt text that describes the photo. `WobblyImage` turns it into an
   `aria-label` on the SVG.
 - Decorative SVGs (arrows, edges, icons) get `aria-hidden="true"`.
-- Keep text contrast readable: white on brown, `chocolate-500` or darker on white. Don't use
-  `chocolate-300` text on brown.
+- Keep text contrast readable: white on brown, `chocolate-500` or darker on white or the painted
+  background. Don't use `chocolate-300` for text on brown or on the background.
+- The painted background is decorative: an empty `alt` and `aria-hidden`.
 
 ## Code style
 
@@ -183,3 +248,31 @@ firefox -headless -no-remote -profile <tmp-dir> -screenshot out.png -window-size
   it. Copy `dist/index.html` to a test page that hides the other sections with CSS. Don't cut
   them out of the HTML: the `Outline` script is inlined next to its first use, in the hero.
 - **Delete test pages from `dist/`** and stop the preview server when you're done.
+
+## The event platform
+
+The organizer portal (`/organizers/[event]/…`) and admin (`/admin`) use the same look as the
+website, made a little denser.
+
+- **Kept apart from the website.** The platform has its own copies of the shared pieces:
+  `AppBase` (of `Layout`), `AppCard` and `AppOutline` (of `Card` and `Outline`), and
+  `src/styles/app.css`, which imports `global.css` and adds the platform's tokens and component
+  defaults. Style the platform there, never in `global.css` or the website's components, so
+  nothing can cascade onto the homepage.
+- **Shell:** `AppLayout` gives a brown (`chocolate-500`) sidebar with a wobbly right edge and the
+  tabs in `font-display`. Below `lg` the sidebar becomes a daisyUI drawer opened from a top bar.
+  `OrganizerLayout` adds the event tabs and the event switcher.
+- **Page titles** sit in an `AppCard`, through `PageTitle`.
+- **Stats** are brown `AppCard`s (`Stat`), with the number in `font-display text-app-stat`.
+- **Tables, forms and lists** go in `<AppCard tone="light">`: a white fill with the same wobbly
+  outline and `chocolate-500` text. White text on `chocolate-300` is too faint for dense content.
+- **Type:** use `text-app-title`, `text-app-heading` and `text-app-stat`. The marketing tokens
+  scale with the hero or section width, which doesn't suit a dashboard.
+- **Fields** (`input`, `select`, `textarea`, `file-input`) have `chocolate-700` borders and a
+  `pastel-blue-700` focus outline, set as defaults in `app.css`.
+- **Badges:** account types use `RoleBadge` (Point of Contact `secondary`, Organizer `primary`,
+  Volunteer `accent`, HQ Staff `neutral`). For yes/no states, use `badge-primary` for yes and
+  `badge-outline` or `badge-ghost` for no.
+- **Permissions** live in `can` in `src/lib/session.ts`. Check them on the server and leave
+  restricted content (such as medical information) out of the HTML, rather than hiding it with
+  CSS.

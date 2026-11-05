@@ -1,0 +1,111 @@
+---
+import OrganizerLayout from "../../../layouts/OrganizerLayout.astro";
+import AppCard from "../../../components/app/AppCard.astro";
+import PageTitle from "../../../components/app/PageTitle.astro";
+import { can, loadEventPage } from "../../../lib/session";
+
+const page = await loadEventPage(Astro);
+if (page instanceof Response) return page;
+const { user, event, events } = page;
+
+const canEdit = can.editEvent(user.accountType);
+
+// TODO: theming fields, once it's decided what each event can customise
+const images = [
+  { name: "logo", label: "Logo", url: event.logo, accept: "image/*", hint: "PNG or SVG, ideally with a transparent background" },
+  { name: "venuePhoto", label: "Venue photo", url: event.venuePhoto, accept: "image/*", hint: "A photo of the space you’ll be using" },
+];
+---
+
+<OrganizerLayout title="Event" user={user} event={event} events={events}>
+  <PageTitle title={`Cocoa ${event.city}`} description="Your event’s details, venue and logo." />
+
+  {
+    !canEdit && (
+      <div role="alert" class="alert alert-info text-base">
+        Only organizers can edit the event. Ask your point of contact if something needs changing.
+      </div>
+    )
+  }
+
+  {/* TODO: save with an Astro Action, uploading files to the Hack Club CDN (see CDN.md) */}
+  <form method="post" enctype="multipart/form-data" class="flex flex-col gap-6">
+    <fieldset disabled={!canEdit} class="grid gap-6 lg:grid-cols-[3fr_2fr]">
+      <AppCard tone="light" class="flex flex-col gap-2">
+        <h2 class="font-display text-app-heading">Details</h2>
+
+        <fieldset class="fieldset text-base">
+          <label for="city" class="fieldset-legend">City</label>
+          <input id="city" name="city" class="input w-full" value={event.city} required />
+        </fieldset>
+
+        <fieldset class="fieldset text-base">
+          <label for="venue-name" class="fieldset-legend">Venue name</label>
+          <input id="venue-name" name="venueName" class="input w-full" value={event.venueName} placeholder="Where’s it happening?" />
+        </fieldset>
+
+        <fieldset class="fieldset text-base">
+          <label for="venue-address" class="fieldset-legend">Venue address</label>
+          <textarea id="venue-address" name="venueAddress" class="textarea w-full" rows="3">{event.venueAddress}</textarea>
+        </fieldset>
+
+        <fieldset class="fieldset text-base">
+          <label for="venue-confirmation" class="fieldset-legend">Venue confirmation</label>
+          <input id="venue-confirmation" name="venueConfirmation" type="file" accept="image/*,application/pdf" class="file-input w-full" />
+          <p class="label text-sm whitespace-normal">
+            {
+              event.venueConfirmation ? (
+                <a href={event.venueConfirmation} class="link hover:text-chocolate-700">View the current confirmation</a>
+              ) : (
+                "An email or letter from the venue confirming your booking. Needed to unlock funding."
+              )
+            }
+          </p>
+        </fieldset>
+      </AppCard>
+
+      <AppCard tone="light" class="flex flex-col gap-2">
+        <h2 class="font-display text-app-heading">Images</h2>
+        {
+          images.map(({ name, label, url, accept, hint }) => (
+            <fieldset class="fieldset text-base">
+              <label for={name} class="fieldset-legend">{label}</label>
+              <div
+                data-preview={name}
+                class="grid aspect-video place-items-center overflow-hidden rounded-box border-2 border-dashed border-chocolate-300 bg-pastel-yellow-300/50 text-chocolate-300"
+              >
+                {url ? <img src={url} alt={`Current ${label.toLowerCase()}`} class="size-full object-contain" /> : <span>No {label.toLowerCase()} yet</span>}
+              </div>
+              <input id={name} name={name} type="file" accept={accept} class="file-input w-full" />
+              <p class="label text-sm whitespace-normal">{hint}</p>
+            </fieldset>
+          ))
+        }
+      </AppCard>
+    </fieldset>
+
+    {
+      canEdit && (
+        <div class="flex justify-end text-lg font-semibold">
+          <button type="submit" class="btn btn-primary">Save changes</button>
+        </div>
+      )
+    }
+  </form>
+</OrganizerLayout>
+
+<script>
+  // Preview a chosen image before it's saved
+  document.querySelectorAll<HTMLElement>("[data-preview]").forEach((preview) => {
+    const input = document.getElementById(preview.dataset.preview!) as HTMLInputElement;
+    input.addEventListener("change", () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      img.alt = "Preview of the chosen image";
+      img.className = "size-full object-contain";
+      preview.replaceChildren(img);
+    });
+  });
+</script>

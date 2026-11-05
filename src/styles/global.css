@@ -1,6 +1,95 @@
 @import "tailwindcss";
+
+/* daisyUI with only the Cocoa theme below, so its components use Cocoa's colours */
 @plugin "daisyui" {
-  themes: light --default;
+  themes: false;
+}
+
+/*
+  Maps daisyUI's colour roles onto the Cocoa palette. The values point at the `@theme` tokens
+  below (which is why that block is `static`: every token is always emitted, used or not).
+  The site is flat and hand-drawn, so daisyUI's shadows (`depth`) and grain (`noise`) are off.
+*/
+@plugin "daisyui/theme" {
+  name: "cocoa";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: var(--color-pastel-yellow-300);
+  --color-base-300: var(--color-pastel-yellow-500);
+  --color-base-content: var(--color-chocolate-500);
+
+  /* The "Apply to host!" button */
+  --color-primary: var(--color-pastel-blue-300);
+  --color-primary-content: var(--color-chocolate-700);
+  /* Card fills */
+  --color-secondary: var(--color-chocolate-300);
+  --color-secondary-content: #ffffff;
+  --color-accent: var(--color-pastel-yellow-300);
+  --color-accent-content: var(--color-chocolate-700);
+  /* Outlines and dark surfaces */
+  --color-neutral: var(--color-chocolate-700);
+  --color-neutral-content: #ffffff;
+
+  /* There's no green or red in the palette, so states borrow the pastels */
+  --color-info: var(--color-pastel-blue-300);
+  --color-info-content: var(--color-chocolate-700);
+  --color-success: var(--color-pastel-yellow-500);
+  --color-success-content: var(--color-chocolate-700);
+  --color-warning: var(--color-pastel-yellow-700);
+  --color-warning-content: var(--color-chocolate-700);
+  --color-error: var(--color-pastel-pink-300);
+  --color-error-content: var(--color-chocolate-700);
+
+  /* Pill-shaped fields and buttons, soft boxes, chunky borders */
+  --radius-selector: 1rem;
+  --radius-field: 9999px;
+  --radius-box: 1.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/*
+  Cocoa defaults for daisyUI components, where the theme alone can't express them. They're
+  wrapped in :where() so they have no specificity: they still beat daisyUI (whose styles sit in
+  nested layers) but any Tailwind class on the element overrides them.
+*/
+@layer utilities {
+  /* daisyUI buttons have fixed heights; Cocoa's scale with the text around them (size with font size) */
+  :where(.btn) {
+    height: auto;
+    padding: 0.35em 0.9em;
+    font-size: 1em;
+    border-width: 0.12em;
+  }
+
+  :where(.btn-primary) {
+    --btn-border: var(--color-pastel-blue-700);
+  }
+
+  @media (hover: hover) {
+    :where(.btn-primary:hover) {
+      --btn-bg: var(--color-pastel-blue-500);
+    }
+  }
+
+  /* Padding comes from the Cocoa markup, so the box lines up with its hand-drawn outline */
+  :where(.collapse) {
+    border-radius: 0;
+  }
+
+  :where(.collapse-title, .collapse-content) {
+    padding: 0;
+  }
+
+  :where(.link) {
+    text-underline-offset: 2px;
+  }
 }
 
 /* Like 1vw, but stops growing once the page reaches its max width (`max-w-page`), so layouts
@@ -9,7 +98,7 @@
   --page-vw: min(1vw, 19.2px);
 }
 
-@theme {
+@theme static {
   --font-display: "Cherry Bomb One", system-ui, sans-serif;
   --font-sans: "Fredoka", ui-sans-serif, system-ui, sans-serif;
 

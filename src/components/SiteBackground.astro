@@ -1,0 +1,48 @@
+---
+import { getImage } from "astro:assets";
+import art from "../assets/site-bg.png";
+
+/*
+ * The painted background behind everything above the footer. The art is tall (about 1:3.2), so
+ * it covers the page and keeps its top, the sky, behind the hero:
+ * - From about 1440 to 1920 wide the page has nearly the same shape, so almost nothing is cut.
+ * - Phones and tablets are much taller (up to 1:17), so the art scales to the page's height and
+ *   only a strip down the middle shows. They get a centre crop, so they don't download the sides.
+ * - Very wide screens lose some of the snow at the bottom, which fades to white anyway.
+ */
+
+const formats = ["avif", "webp"] as const;
+// Narrowest screen first; each crop is wide enough for the strip its screens show
+const crops = [
+  { media: "(max-width: 767px)", width: 1024 },
+  { media: "(max-width: 1279px)", width: 1600 },
+];
+
+const cropped = await Promise.all(
+  crops.flatMap(({ media, width }) =>
+    formats.map(async (format) => {
+      const image = await getImage({ src: art, width, height: art.height, fit: "cover", position: "center", format });
+      return { media, type: `image/${format}`, srcset: image.src };
+    }),
+  ),
+);
+
+// Full width on desktops, at 1920 or 2560 depending on the screen's width and pixel density
+const full = await Promise.all(
+  formats.map(async (format) => {
+    const image = await getImage({ src: art, widths: [1920, 2560], sizes: "100vw", format });
+    return { type: `image/${format}`, srcset: image.srcSet.attribute, src: image.src };
+  }),
+);
+---
+
+<div class="relative isolate">
+  <picture class="absolute inset-0 -z-10" aria-hidden="true">
+    {cropped.map(({ media, type, srcset }) => <source media={media} type={type} srcset={srcset} />)}
+    {full.map(({ type, srcset }) => <source type={type} srcset={srcset} sizes="100vw" />)}
+    <img src={full.at(-1)!.src} alt="" loading="eager" decoding="async" class="size-full object-cover object-top" />
+  </picture>
+  {/* Blends the bottom of the art into the white gap above the footer, wherever it gets cut */}
+  <div class="absolute inset-x-0 bottom-0 -z-10 h-[clamp(4rem,10vh,10rem)] bg-linear-to-b from-transparent to-white"></div>
+  <slot />
+</div>
