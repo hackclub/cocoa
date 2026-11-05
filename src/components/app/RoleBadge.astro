@@ -1,0 +1,18 @@
+---
+import type { AccountType } from "../../lib/data";
+
+interface Props {
+  role: AccountType;
+}
+
+const { role } = Astro.props;
+
+const colours: Record<AccountType, string> = {
+  "Point of Contact": "badge-secondary",
+  Organizer: "badge-primary",
+  Volunteer: "badge-accent",
+  "HQ Staff": "badge-neutral",
+};
+---
+
+<span class:list={["badge whitespace-nowrap", colours[role]]}>{role}</span>

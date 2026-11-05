@@ -1,0 +1,109 @@
+---
+import OrganizerLayout from "../../../layouts/OrganizerLayout.astro";
+import AppCard from "../../../components/app/AppCard.astro";
+import PageTitle from "../../../components/app/PageTitle.astro";
+import { FUNDING_SIGNUP_GOAL, getAttendees, getLedger, isFunded, isVenueConfirmed } from "../../../lib/data";
+import { loadEventPage } from "../../../lib/session";
+
+const page = await loadEventPage(Astro);
+if (page instanceof Response) return page;
+const { user, event, events } = page;
+
+const signups = (await getAttendees(event.id)).length;
+const venueConfirmed = isVenueConfirmed(event);
+const funded = isFunded(event, signups);
+const signupsLeft = Math.max(0, FUNDING_SIGNUP_GOAL - signups);
+const ledger = await getLedger(event.id);
+const paid = ledger.filter((entry) => entry.status === "Complete").reduce((sum, entry) => sum + entry.amount, 0);
+
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const statusBadge = { Complete: "badge-primary", Pending: "badge-accent", Error: "badge-error" };
+
+const milestones = [
+  { label: `${FUNDING_SIGNUP_GOAL} signups`, done: signups >= FUNDING_SIGNUP_GOAL },
+  { label: "Venue confirmed", done: venueConfirmed },
+  { label: "Funding released", done: funded },
+];
+
+const blocking = [
+  signupsLeft > 0 && `${signupsLeft} more ${signupsLeft === 1 ? "signup" : "signups"}`,
+  !venueConfirmed && "a venue confirmation",
+].filter(Boolean);
+---
+
+<OrganizerLayout title="Funding" user={user} event={event} events={events}>
+  <PageTitle
+    title="Funding"
+    description={`Funding is released once you reach ${FUNDING_SIGNUP_GOAL} signups and confirm your venue. From then on, it’s paid into your event’s HCB account for every signup.`}
+  />
+
+  <AppCard tone="light">
+    <ul class="steps steps-vertical w-full text-lg sm:steps-horizontal">
+      {milestones.map(({ label, done }) => <li class:list={["step", done && "step-primary"]}>{label}</li>)}
+    </ul>
+  </AppCard>
+
+  {
+    funded ? (
+      <div role="status" class="alert alert-info text-base">
+        Funding is unlocked! Every new signup now adds to your HCB account.
+      </div>
+    ) : (
+      <div role="status" class="alert alert-warning text-base">
+        You need {blocking.join(" and ")} to unlock funding.
+      </div>
+    )
+  }
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <AppCard class="flex flex-col gap-3">
+      <p class="font-medium text-white/85">Signups</p>
+      <p class="font-display text-app-stat leading-none">{signups} <span class="text-[0.6em] text-white/85">/ {FUNDING_SIGNUP_GOAL}</span></p>
+      <progress class="progress h-3 text-white" value={Math.min(signups, FUNDING_SIGNUP_GOAL)} max={FUNDING_SIGNUP_GOAL} aria-label="Signups towards funding"></progress>
+    </AppCard>
+    <AppCard class="flex flex-col gap-3">
+      <p class="font-medium text-white/85">Venue</p>
+      <p class="font-display text-app-stat leading-none">{venueConfirmed ? "Confirmed" : "Not yet"}</p>
+      {
+        !venueConfirmed && (
+          <a href={`/organizers/${event.id}/details`} class="w-fit font-semibold transition hover:translate-x-1 hover:text-pastel-blue-300">
+            Upload your confirmation →
+          </a>
+        )
+      }
+    </AppCard>
+  </div>
+
+  <AppCard tone="light">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 class="font-display text-app-heading">Payments</h2>
+      <p class="font-medium">{money.format(paid)} paid so far</p>
+    </div>
+    {
+      ledger.length === 0 ? (
+        <p class="mt-4 text-chocolate-300">No payments yet. They’ll show up here once funding is unlocked.</p>
+      ) : (
+        <div class="mt-2 overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>What for</th>
+                <th>Status</th>
+                <th class="text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ledger.map((entry) => (
+                <tr>
+                  <td>{entry.trigger.replace(/^(Automatic|Manual) - /, "")}</td>
+                  <td><span class:list={["badge", statusBadge[entry.status]]}>{entry.status}</span></td>
+                  <td class="text-right font-semibold tabular-nums">{money.format(entry.amount)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+  </AppCard>
+</OrganizerLayout>

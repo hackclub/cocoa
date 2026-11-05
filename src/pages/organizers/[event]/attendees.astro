@@ -1,0 +1,126 @@
+---
+import OrganizerLayout from "../../../layouts/OrganizerLayout.astro";
+import AppCard from "../../../components/app/AppCard.astro";
+import PageTitle from "../../../components/app/PageTitle.astro";
+import { ATTEND_URL, getAttendees } from "../../../lib/data";
+import { flags } from "../../../lib/flags";
+import { can, loadEventPage } from "../../../lib/session";
+
+const page = await loadEventPage(Astro);
+if (page instanceof Response) return page;
+const { user, event, events } = page;
+
+// Turned off until after launch: old links land on the overview instead
+if (!flags.attendeesTab) return Astro.redirect(`/organizers/${event.id}`);
+
+const seeMedical = can.seeMedical(user.accountType);
+const attendees = (await getAttendees(event.id)).toSorted((a, b) => a.firstName.localeCompare(b.firstName));
+const filters = [
+  { value: "all", label: "Everyone" },
+  { value: "here", label: "Checked in" },
+  { value: "away", label: "Not here yet" },
+];
+---
+
+<OrganizerLayout title="Attendees" user={user} event={event} events={events}>
+  <div class="alert alert-info text-base">
+    <svg viewBox="0 0 24 24" class="size-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" />
+    </svg>
+    <p>
+      <span class="font-semibold">Scanning attendees in and managing their details happens in Attend.</span>{" "}
+      This list syncs from Attend and is read-only here, so make any changes there.{" "}
+      <a href={ATTEND_URL} target="_blank" rel="noopener" class="link font-semibold whitespace-nowrap hover:text-chocolate-700">
+        Open Attend<span class="sr-only"> (opens in a new tab)</span> ↗
+      </a>
+    </p>
+  </div>
+
+  <PageTitle title="Attendees" description={`${attendees.length} ${attendees.length === 1 ? "person has" : "people have"} signed up for Cocoa ${event.city}.`} />
+
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <label class="input w-full text-base sm:max-w-xs">
+      <svg viewBox="0 0 24 24" class="size-[1.1em] opacity-60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+      </svg>
+      <input type="search" data-search placeholder="Search by name or email" aria-label="Search attendees" />
+    </label>
+
+    <div class="join" role="radiogroup" aria-label="Show">
+      {
+        filters.map(({ value, label }) => (
+          <input
+            type="radio"
+            name="status"
+            value={value}
+            aria-label={label}
+            checked={value === "all"}
+            class="join-item btn border-chocolate-700 bg-white font-semibold text-chocolate-700 checked:bg-chocolate-300 checked:text-white"
+          />
+        ))
+      }
+    </div>
+  </div>
+
+  <AppCard tone="light">
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Email</th>
+            <th>Dietary</th>
+            {seeMedical && <th>Medical</th>}
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            attendees.map((a) => (
+              <tr data-row data-here={a.checkedInAt ? "true" : "false"} data-text={`${a.firstName} ${a.lastName} ${a.email}`.toLowerCase()}>
+                <td class="font-semibold whitespace-nowrap">{a.firstName} {a.lastName}</td>
+                <td>{a.age}</td>
+                <td><a href={`mailto:${a.email}`} class="link hover:text-chocolate-700">{a.email}</a></td>
+                <td>{a.dietary ?? "—"}</td>
+                {seeMedical && <td class="min-w-48">{a.medical ?? "—"}</td>}
+                <td>
+                  {a.checkedInAt ? <span class="badge badge-primary whitespace-nowrap">Checked in</span> : <span class="badge badge-outline whitespace-nowrap">Not here yet</span>}
+                </td>
+              </tr>
+            ))
+          }
+          <tr data-empty hidden>
+            <td colspan="6" class="py-8 text-center text-chocolate-300">Nobody matches that search.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </AppCard>
+
+  {!seeMedical && <p class="text-chocolate-300">Medical information is only shown to organizers.</p>}
+</OrganizerLayout>
+
+<script>
+  const search = document.querySelector<HTMLInputElement>("[data-search]")!;
+  const statuses = document.querySelectorAll<HTMLInputElement>("input[name=status]");
+  const rows = document.querySelectorAll<HTMLElement>("[data-row]");
+  const empty = document.querySelector<HTMLElement>("[data-empty]")!;
+
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    const status = [...statuses].find((s) => s.checked)?.value;
+    let shown = 0;
+    rows.forEach((row) => {
+      const matches =
+        row.dataset.text!.includes(query) &&
+        (status === "all" || (status === "here") === (row.dataset.here === "true"));
+      row.hidden = !matches;
+      if (matches) shown++;
+    });
+    empty.hidden = shown > 0;
+  }
+
+  search.addEventListener("input", filter);
+  statuses.forEach((s) => s.addEventListener("change", filter));
+</script>

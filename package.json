@@ -10,9 +10,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "seed": "node --env-file=.env scripts/seed-airtable.ts",
+    "schema": "node --env-file=.env scripts/airtable-schema.ts"
   },
   "dependencies": {
+    "@astrojs/node": "^11.1.9",
     "@tailwindcss/vite": "^4.1.0",
     "astro": "^7.4.2",
     "tailwindcss": "^4.1.0"
