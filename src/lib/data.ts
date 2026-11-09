@@ -235,8 +235,9 @@ const AREAS_CACHE_MS = 60_000;
 let areasCache: { at: number; areas: Promise<ApplicationArea[]> } | undefined;
 
 /**
- * Where people have applied to host, for the homepage map. Applications hold personal details,
- * so only these two fields are requested from Airtable, and identical places are merged.
+ * Where approved events are, for the homepage map. Applications hold personal details, so only
+ * approved ones are read, only these two fields are requested from Airtable, and identical places
+ * are merged.
  */
 export function getApplicationAreas(): Promise<ApplicationArea[]> {
   if (areasCache && Date.now() - areasCache.at < AREAS_CACHE_MS) return areasCache.areas;
@@ -244,7 +245,7 @@ export function getApplicationAreas(): Promise<ApplicationArea[]> {
   const areas = airtable
     .list<Partial<Record<typeof AREA_FIELD, string> & Record<typeof COUNTRY_FIELD, ApplicationArea["country"]>>>(
       "Application",
-      { fields: [AREA_FIELD, COUNTRY_FIELD] },
+      { fields: [AREA_FIELD, COUNTRY_FIELD], filter: `{Status} = "Approved"` },
     )
     .then((records) => {
       const unique = new Map<string, ApplicationArea>();
