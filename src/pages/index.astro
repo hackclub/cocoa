@@ -6,7 +6,8 @@ import Outline from "../components/Outline.astro";
 import Footer from "../components/Footer.astro";
 import SiteBackground from "../components/SiteBackground.astro";
 import WobblyImage from "../components/WobblyImage.astro";
-import { cubic, polyline, wobblyLine } from "../lib/wobble";
+import DrawnArrow from "../components/DrawnArrow.astro";
+import { cubic, polyline } from "../lib/wobble";
 import EventMap from "../components/EventMap.astro";
 import logo from "../assets/cocoa_logo_1.png";
 // Photos from photos.hackclub.com, cropped to 4:3 (events to their cards' shape)
@@ -24,19 +25,10 @@ import campfire from "../assets/campfire.jpg";
 // The only static route; everything else renders on the server (see astro.config.mjs)
 export const prerender = true;
 
-// Hand-drawn arrows: a curved line plus a head for each
-const mapArrow = [
-  wobblyLine(cubic([6, 6], [10, 90], [180, 130], [292, 48]), 5, 200),
-  wobblyLine(polyline([264, 45], [292, 48], [285, 75]), 5, 201),
-];
-const stepsArrow = [
-  wobblyLine(cubic([8, 30], [60, -8], [190, 10], [172, 188]), 7, 300),
-  wobblyLine(polyline([150, 168], [172, 190], [196, 176]), 7, 301),
-];
-const eventsArrow = [
-  wobblyLine(cubic([315, 50], [260, -5], [60, -10], [30, 170]), 6, 400),
-  wobblyLine(polyline([6, 150], [30, 176], [52, 148]), 6, 401),
-];
+// Hand-drawn arrows: a curved line plus a head for each, drawn in that order
+const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264, 45], [292, 48], [285, 75])];
+const stepsArrow = [cubic([8, 30], [60, -8], [190, 10], [172, 188]), polyline([150, 168], [172, 190], [196, 176])];
+const eventsArrow = [cubic([315, 50], [260, -5], [60, -10], [30, 170]), polyline([6, 150], [30, 176], [52, 148])];
 
 const navLinks = [
   { label: "About", href: "#about" },
@@ -289,14 +281,14 @@ const events = [
         </section>
 
         <figure id="map" class="relative w-full max-w-md lg:w-[min(calc(27*var(--page-vw)),55vh)] lg:max-w-none lg:shrink-0">
-          <svg
-            viewBox="0 0 300 120"
-            class="absolute right-full bottom-[17%] mr-[18%] hidden w-[58%] overflow-visible text-chocolate-500 lg:block"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            {mapArrow.map((d) => <path d={d} />)}
-          </svg>
+          <DrawnArrow
+            lines={mapArrow}
+            strokeWidth={5}
+            seed={200}
+            width={300}
+            height={120}
+            class="absolute right-full bottom-[17%] mr-[18%] hidden w-[58%] text-chocolate-500 lg:block"
+          />
 
           <EventMap class="w-full" />
         </figure>
@@ -308,7 +300,7 @@ const events = [
         class="mx-auto flex max-w-2xl flex-col items-center gap-[6vh] lg:max-w-none lg:flex-row lg:items-end lg:justify-between lg:gap-[4cqw]"
       >
         <div class="flex w-full flex-col items-start gap-[6vh] lg:w-[54%] lg:gap-[5cqw]">
-          <Card class="w-full lg:w-[92%]">
+          <Card class="w-full lg:w-[92%]" data-reveal>
             <h2 class="mb-[0.75em] font-display text-card-title leading-tight">What’s Cocoa?</h2>
             <p class="text-card-body leading-snug">
               Learn how to build your first cosy corner of the internet! Come along to one of our 20+
@@ -326,14 +318,15 @@ const events = [
                   radius={30}
                   strokeWidth={6}
                   seed={250 + i}
-                  class="w-full"
+                  class:list={["w-full", i % 2 ? "photo-tilt-right" : "photo-tilt-left"]}
+                  data-reveal
                 />
               ))
             }
           </div>
         </div>
 
-        <Card class="w-full lg:top-[3cqw] lg:w-[39%]">
+        <Card class="w-full lg:top-[3cqw] lg:w-[39%]" data-reveal>
           <h2 class="mb-[0.75em] font-display text-card-title leading-tight">
             What’s a personal website?
           </h2>
@@ -350,20 +343,20 @@ const events = [
 
     <section id="get-involved" class="@container mx-auto max-w-page px-gutter py-[6vh]">
       <div class="mx-auto flex max-w-2xl items-start lg:max-w-none">
-        <Card class="w-full lg:w-[56%]">
+        <Card class="w-full lg:w-[56%]" data-reveal>
           <h2 class="font-display text-section-title leading-tight">
             Here’s how you can get involved!
           </h2>
         </Card>
 
-        <svg
-          viewBox="0 0 200 200"
-          class="mt-[2.5cqw] ml-[7%] hidden w-[10%] overflow-visible text-chocolate-700 lg:block"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          {stepsArrow.map((d) => <path d={d} />)}
-        </svg>
+        <DrawnArrow
+          lines={stepsArrow}
+          strokeWidth={7}
+          seed={300}
+          width={200}
+          height={200}
+          class="mt-[2.5cqw] ml-[7%] hidden w-[10%] text-chocolate-700 lg:block"
+        />
       </div>
 
       {/* Steps zigzag on desktop: odd steps swap columns, and dense packing fills the gaps */}
@@ -373,7 +366,7 @@ const events = [
         {
           steps.map(({ text, photo }, i) => (
             <>
-              <Card class={i % 2 === 1 ? "lg:col-start-2" : undefined}>
+              <Card class={i % 2 === 1 ? "lg:col-start-2" : undefined} data-reveal>
                 <h3 class="mb-[0.6em] font-display text-card-title leading-tight">Step {i + 1}</h3>
                 <p class="text-card-body leading-snug">{text}</p>
               </Card>
@@ -383,7 +376,8 @@ const events = [
                 radius={30}
                 strokeWidth={6}
                 seed={310 + i}
-                class:list={["mx-auto w-4/5 lg:w-[78%]", i % 2 === 1 && "lg:col-start-1"]}
+                class:list={["mx-auto w-4/5 lg:w-[78%]", i % 2 === 1 && "lg:col-start-1", i % 2 ? "photo-tilt-right" : "photo-tilt-left"]}
+                data-reveal
               />
             </>
           ))
@@ -393,16 +387,16 @@ const events = [
 
     <section id="past-events" class="@container mx-auto max-w-page px-gutter py-[6vh]">
       <div class="mx-auto flex max-w-2xl items-start justify-end lg:max-w-none">
-        <svg
-          viewBox="0 0 320 190"
-          class="mt-[3cqw] mr-[3cqw] hidden w-[18%] overflow-visible text-chocolate-700 lg:block"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          {eventsArrow.map((d) => <path d={d} />)}
-        </svg>
+        <DrawnArrow
+          lines={eventsArrow}
+          strokeWidth={6}
+          seed={400}
+          width={320}
+          height={190}
+          class="mt-[3cqw] mr-[3cqw] hidden w-[18%] text-chocolate-700 lg:block"
+        />
 
-        <Card class="w-full lg:w-[64%]">
+        <Card class="w-full lg:w-[64%]" data-reveal>
           <h2 class="font-display text-card-heading leading-snug">
             Hack Club has helped teens organize hundreds of events globally! Check out some past
             events
@@ -415,10 +409,10 @@ const events = [
       >
         {
           events.map(({ name, href, text, photo, alt }, i) => (
-            <li>
+            <li data-reveal>
               <a
                 href={href}
-                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform hover:-rotate-1 hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
               >
                 <Card class="flex h-full flex-col items-center gap-[0.9em] text-center text-card-body">
                   <h3 class="font-display text-card-heading leading-tight">{name}</h3>
@@ -441,7 +435,7 @@ const events = [
     </section>
 
     <section id="faq" class="@container mx-auto max-w-page px-gutter py-[6vh]">
-      <Card class="mx-auto w-full max-w-2xl text-center lg:w-[40%] lg:max-w-none">
+      <Card class="mx-auto w-full max-w-2xl text-center lg:w-[40%] lg:max-w-none" data-reveal>
         <h2 class="font-display text-card-heading leading-tight">Frequently Asked Questions</h2>
       </Card>
 
@@ -457,14 +451,14 @@ const events = [
           faqColumns.map((faqs) => (
             <div class="flex flex-1 flex-col gap-[clamp(1rem,3.7cqw,4rem)]">
               {faqs.map(({ question, answer }) => (
-                <div class="relative isolate text-card-body text-white">
+                <div class="relative isolate text-card-body text-white" data-reveal>
                   <Outline class="[rx:clamp(1rem,1.5cqw,1.75rem)] [stroke-width:clamp(5px,0.4cqw,8px)]" />
                   <details name="faq" class="group collapse rounded-[clamp(1rem,1.5cqw,1.75rem)]">
                     <summary class="collapse-title flex list-none items-center justify-between gap-[1em] px-[clamp(1rem,1.6cqw,2rem)] py-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug focus-visible:outline-none [&::-webkit-details-marker]:hidden">
                       <span class="font-semibold">{question}</span>
                       <svg
                         viewBox="0 0 24 24"
-                        class="size-[1em] shrink-0 transition-transform group-open:rotate-180"
+                        class="size-[1em] shrink-0 transition-transform duration-300 ease-bounce group-open:rotate-180"
                         fill="none"
                         stroke="currentColor"
                         stroke-width="2.5"
@@ -475,7 +469,7 @@ const events = [
                       </svg>
                     </summary>
                     <p
-                      class="collapse-content px-[clamp(1rem,1.6cqw,2rem)] pb-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug [&_a]:link [&_a:hover]:text-pastel-blue-300"
+                      class="collapse-content motion-safe:group-open:animate-answer-in px-[clamp(1rem,1.6cqw,2rem)] pb-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug [&_a]:link [&_a:hover]:text-pastel-blue-300"
                       set:html={answer}
                     />
                   </details>

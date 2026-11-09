@@ -32,7 +32,7 @@ Use Node 24 (see `.nvmrc`). Astro needs Node ≥ 22.23.4.
   the signed-in user and who can do what (`can`); `src/lib/flags.ts`: switches for unfinished
   parts (the Attendees tab is off until Attend syncs into Airtable)
 - `src/layouts/AppLayout.astro` / `OrganizerLayout.astro`: the platform's sidebar shell
-- `src/components/`: `Card`, `Outline`, `WobblyImage` (the hand-drawn look), `EventMap` (the
+- `src/components/`: `Card`, `Outline`, `WobblyImage`, `DrawnArrow` (the hand-drawn look), `EventMap` (the
   hero map, with pins from `src/pages/api/map-pins.json.ts`) and `Footer`
 - `src/lib/wobble.ts`: generates the hand-drawn outlines, lines and edges
 - `src/styles/global.css`: design tokens (`@theme`)

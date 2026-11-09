@@ -204,7 +204,7 @@ way, rather than repeating the same classes on every use.
 - **Link hover:**
   - Text on brown turns `pastel-blue-300`. List links also slide `translate-x-1`.
   - Inline credit links draw an underline in from the left.
-  - Link cards tilt and grow slightly (`hover:-rotate-1 hover:scale-[1.02]`).
+  - Link cards tilt and grow slightly (`hover:-rotate-[0.5deg] hover:scale-[1.01]`).
 - **Keyboard focus** must be visible wherever hover is styled (`focus-visible:` variants).
 - **Expandable content** is a daisyUI collapse on native `<details>`/`<summary>`
   (`collapse`, `collapse-title`, `collapse-content`). It needs no JavaScript and animates open.
@@ -223,6 +223,27 @@ way, rather than repeating the same classes on every use.
   `flags.eventMap` is off it can't be moved and clicking it opens the "Coming soon" popup.
 - **Section ids** match the nav and footer links: `#about`, `#get-involved`, `#past-events`,
   `#faq`, plus `#map` and `#email` in the hero.
+
+## Motion
+
+Motion is subtle: small distances (under 1rem), tilts under 1°, a barely-there spring. The page
+should feel sketched in, not slick, and if you notice the motion before the content, it's too much. All of it is off
+when the device asks for reduced motion. The styles live in `global.css`; use the `ease-bounce`
+token (`--ease-bounce`) for anything that settles or springs.
+
+- **Scroll-in:** add `data-reveal` to a card, photo or list item below the hero (`Card` and
+  `WobblyImage` take it as a prop). It rises, untilts and fades in when it scrolls into view, and
+  things arriving together are staggered. The script is in `Layout`.
+- **Arrows draw themselves in:** use `<DrawnArrow lines={[cubic(…), polyline(…)]} …/>`
+  ([DrawnArrow.astro](src/components/DrawnArrow.astro)), not raw `wobblyLine` paths.
+- **FAQ answers** fade and drift down into place as a question opens (`animate-answer-in`).
+- **Hover and press:** buttons squish when pressed, photos lean with `photo-tilt-left` or
+  `photo-tilt-right`, and link cards and the FAQ arrow use `ease-bounce`. New map pins drop in
+  with `animate-pin-drop`.
+- **Outlines don't move.** Hand-drawn outlines and edges stay still: no boiling or redrawing
+  animation.
+- **Don't animate text while it's being read**, or anything in the hero besides its arrow and
+  the map pins.
 
 ## Accessibility
 

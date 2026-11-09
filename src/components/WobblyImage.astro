@@ -18,9 +18,20 @@ interface Props {
    */
   frameWidth?: number;
   class?: string;
+  /** Marks the photo to scroll in (see the reveal styles in global.css) */
+  "data-reveal"?: boolean;
 }
 
-const { src, alt, radius, strokeWidth, seed, frameWidth = src.width, class: className } = Astro.props;
+const {
+  src,
+  alt,
+  radius,
+  strokeWidth,
+  seed,
+  frameWidth = src.width,
+  class: className,
+  "data-reveal": reveal,
+} = Astro.props;
 
 const width = frameWidth;
 const height = Math.round((src.height * frameWidth) / src.width);
@@ -35,6 +46,7 @@ const clipId = `wobbly-image-${seed}`;
 <svg
   viewBox={`0 0 ${width} ${height}`}
   role="img"
+  data-reveal={reveal}
   aria-label={alt}
   class:list={["h-auto overflow-visible", className]}
 >

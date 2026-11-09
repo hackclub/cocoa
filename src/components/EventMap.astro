@@ -89,15 +89,19 @@ const open = flags.eventMap;
   const POLL_MS = 5000;
   const MAX_POLLS = 24;
 
-  const pinIcon = L.divIcon({
-    className: "text-chocolate-700",
-    html: `<svg viewBox="0 0 24 32" width="22" height="30" aria-hidden="true" class="drop-shadow-sm">
-      <path fill="currentColor" d="M12 1C6.2 1 1.5 5.6 1.5 11.4 1.5 19.2 12 31 12 31s10.5-11.8 10.5-19.6C22.5 5.6 17.8 1 12 1Z"/>
-      <circle cx="12" cy="11.5" r="4.6" class="fill-pastel-pink-300"/>
-    </svg>`,
-    iconSize: [22, 30],
-    iconAnchor: [11, 30],
-  });
+  // A new pin drops onto the map after `delay` ms; one already shown (no delay) just sits there
+  const pinIcon = (delay?: number) =>
+    L.divIcon({
+      className: "text-chocolate-700",
+      html: `<svg viewBox="0 0 24 32" width="22" height="30" aria-hidden="true"
+        class="drop-shadow-sm ${delay === undefined ? "" : "motion-safe:animate-pin-drop"}"
+        style="animation-delay: ${delay ?? 0}ms">
+        <path fill="currentColor" d="M12 1C6.2 1 1.5 5.6 1.5 11.4 1.5 19.2 12 31 12 31s10.5-11.8 10.5-19.6C22.5 5.6 17.8 1 12 1Z"/>
+        <circle cx="12" cy="11.5" r="4.6" class="fill-pastel-pink-300"/>
+      </svg>`,
+      iconSize: [22, 30],
+      iconAnchor: [11, 30],
+    });
 
   document.querySelectorAll<HTMLElement>("[data-event-map]").forEach((root) => {
     const open = root.dataset.open === "true";
@@ -132,6 +136,7 @@ const open = flags.eventMap;
     }).observe(root);
 
     const pins = L.layerGroup().addTo(map);
+    const seen = new Set<string>();
     const loadPins = async (poll = 0) => {
       try {
         const response = await fetch("/api/map-pins.json");
@@ -141,8 +146,12 @@ const open = flags.eventMap;
           pending: number;
         };
         pins.clearLayers();
+        let dropped = 0;
         for (const { lat, lng } of points) {
-          L.marker([lat, lng], { icon: pinIcon, keyboard: false, interactive: open }).addTo(pins);
+          const key = `${lat},${lng}`;
+          const icon = pinIcon(seen.has(key) ? undefined : 300 + dropped++ * 120);
+          seen.add(key);
+          L.marker([lat, lng], { icon, keyboard: false, interactive: open }).addTo(pins);
         }
         if (pending > 0 && poll < MAX_POLLS) setTimeout(() => loadPins(poll + 1), POLL_MS);
       } catch {
