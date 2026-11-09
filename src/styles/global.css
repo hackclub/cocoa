@@ -90,6 +90,71 @@
   :where(.link) {
     text-underline-offset: 2px;
   }
+
+  /* Buttons squish a little when pressed and spring back */
+  :where(.btn) {
+    transition:
+      color 0.2s ease-out,
+      background-color 0.2s ease-out,
+      border-color 0.2s ease-out,
+      scale 0.3s var(--ease-bounce);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.btn:active) {
+      scale: 0.97;
+    }
+  }
+}
+
+/*
+  Motion on the homepage. All of it is off for anyone whose device asks for reduced motion.
+
+  Scroll-in: anything marked `data-reveal` starts lowered, tilted and see-through, and settles
+  into place when Layout's script marks it `data-shown` on scrolling into view. Things that come
+  into view together are staggered with `--reveal-delay`. The `reveal` class on <html> is only
+  added when that script can run, so without it everything simply shows.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .reveal [data-reveal]:not([data-reveal="draw"]) {
+    transition:
+      opacity 0.45s ease-out var(--reveal-delay, 0s),
+      transform 0.6s var(--ease-bounce) var(--reveal-delay, 0s),
+      rotate 0.3s var(--ease-bounce),
+      scale 0.3s var(--ease-bounce);
+  }
+
+  .reveal [data-reveal]:not([data-reveal="draw"], [data-shown]) {
+    opacity: 0;
+    transform: translateY(0.75rem) rotate(var(--reveal-tilt, -0.6deg));
+  }
+
+  /* Neighbours tilt opposite ways, like paper dropped on a table */
+  .reveal [data-reveal]:nth-child(even) {
+    --reveal-tilt: 0.6deg;
+  }
+
+  /* Hand-drawn arrows trace themselves in (see DrawnArrow), the head after the shaft */
+  .reveal [data-reveal="draw"] [data-draw] {
+    transition: stroke-dashoffset 0.6s ease-in-out calc(var(--reveal-delay, 0s) + var(--draw-delay, 0s));
+  }
+
+  .reveal [data-reveal="draw"]:not([data-shown]) [data-draw] {
+    stroke-dashoffset: 1;
+  }
+
+  /* Photos lean a little under the pointer, alternating direction */
+  @media (hover: hover) {
+    .photo-tilt-left:hover {
+      rotate: -0.5deg;
+      scale: 1.01;
+    }
+
+    .photo-tilt-right:hover {
+      rotate: 0.5deg;
+      scale: 1.01;
+    }
+  }
 }
 
 /* Like 1vw, but stops growing once the page reaches its max width (`max-w-page`), so layouts
@@ -101,6 +166,26 @@
 @theme static {
   --font-display: "Cherry Bomb One", system-ui, sans-serif;
   --font-sans: "Fredoka", ui-sans-serif, system-ui, sans-serif;
+
+  /* Motion: a soft ease that overshoots very slightly, map pins dropping onto the map, and FAQ
+     answers drifting in as they open */
+  --ease-bounce: cubic-bezier(0.34, 1.25, 0.64, 1);
+  --animate-pin-drop: pin-drop 0.5s var(--ease-bounce) both;
+  --animate-answer-in: answer-in 0.35s ease-out both;
+
+  @keyframes pin-drop {
+    from {
+      opacity: 0;
+      translate: 0 -0.75rem;
+    }
+  }
+
+  @keyframes answer-in {
+    from {
+      opacity: 0;
+      translate: 0 -0.35em;
+    }
+  }
 
   /* The page stops widening at the 1920px the designs are drawn at */
   --container-page: 120rem;
