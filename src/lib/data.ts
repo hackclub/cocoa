@@ -221,3 +221,43 @@ export async function getAttendees(eventId?: string) {
 export async function getLedger(eventId: string) {
   return (await ledger()).filter((entry) => entry.eventId === eventId);
 }
+
+// Host applications ----------------------------------------------------------------------------
+
+export interface ApplicationArea {
+  place: string;
+  country?: "United States" | "Canada";
+}
+
+const AREA_FIELD = "Which city or region are you organizing Cocoa in?";
+const COUNTRY_FIELD = "Which country are you running Cocoa in?";
+const AREAS_CACHE_MS = 60_000;
+let areasCache: { at: number; areas: Promise<ApplicationArea[]> } | undefined;
+
+/**
+ * Where people have applied to host, for the homepage map. Applications hold personal details,
+ * so only these two fields are requested from Airtable, and identical places are merged.
+ */
+export function getApplicationAreas(): Promise<ApplicationArea[]> {
+  if (areasCache && Date.now() - areasCache.at < AREAS_CACHE_MS) return areasCache.areas;
+
+  const areas = airtable
+    .list<Partial<Record<typeof AREA_FIELD, string> & Record<typeof COUNTRY_FIELD, ApplicationArea["country"]>>>(
+      "Application",
+      { fields: [AREA_FIELD, COUNTRY_FIELD] },
+    )
+    .then((records) => {
+      const unique = new Map<string, ApplicationArea>();
+      for (const { fields } of records) {
+        const place = fields[AREA_FIELD]?.trim();
+        if (!place) continue;
+        const country = fields[COUNTRY_FIELD];
+        unique.set(`${place.toLowerCase()}|${country ?? ""}`, { place, country });
+      }
+      return [...unique.values()];
+    });
+  // A failed read isn't kept, so the next request tries again
+  areas.catch(() => (areasCache = undefined));
+  areasCache = { at: Date.now(), areas };
+  return areas;
+}

@@ -148,8 +148,10 @@ Notes:
   5–7 units thick.
 - **`<details>` hides everything except its `<summary>` while closed**, including an outline
   placed inside it. Put the `Outline` on a wrapper around the `<details>` (see the FAQ).
-- **Some photos already have their frames drawn in** (`image_1.png`, `image_2.png`): use those
-  with a plain `<Image>`. Plain rectangular photos (the event photos) get `WobblyImage`.
+- **Photos come from [photos.hackclub.com](https://photos.hackclub.com/)** and are plain
+  rectangles, so every photo gets `WobblyImage`. Crop them to 4:3 (event cards use 374:238) at
+  about 1200px wide, and pass `frameWidth` (400 for 4:3, 374 for event cards): the wobble is
+  tuned for frames a few hundred units wide and would flatten to a straight line at full size.
 
 ## daisyUI
 
@@ -212,6 +214,13 @@ way, rather than repeating the same classes on every use.
 - **Copy in data arrays** (`steps`, `events`, `faqColumns`, `linkGroups`) in the page frontmatter,
   so editing content doesn't mean touching markup. FAQ answers are trusted HTML strings
   (`set:html`) so they can hold links.
+- **Popups** are a daisyUI `modal` on a native `<dialog>`, with a `Card` inside a transparent
+  `modal-box` and a `modal-backdrop` form so clicking outside closes it. They sit outside any
+  section, so use `text-popup-title` / `text-popup-body` rather than the card tokens (see the
+  map's "Coming soon" popup in `EventMap`).
+- **The hero map** (`EventMap`) is a Leaflet map of OpenStreetMap tiles, clipped to a wobbly
+  frame that its script redraws on resize. Pins come from `/api/map-pins.json`. While
+  `flags.eventMap` is off it can't be moved and clicking it opens the "Coming soon" popup.
 - **Section ids** match the nav and footer links: `#about`, `#get-involved`, `#past-events`,
   `#faq`, plus `#map` and `#email` in the hero.
 

@@ -7,13 +7,19 @@ import Footer from "../components/Footer.astro";
 import SiteBackground from "../components/SiteBackground.astro";
 import WobblyImage from "../components/WobblyImage.astro";
 import { cubic, polyline, wobblyLine } from "../lib/wobble";
+import EventMap from "../components/EventMap.astro";
 import logo from "../assets/cocoa_logo_1.png";
-import map from "../assets/map_placeholder.png";
-import photoFriends from "../assets/image_1.png";
-import photoJam from "../assets/image_2.png";
+// Photos from photos.hackclub.com, cropped to 4:3 (events to their cards' shape)
+import photoLaptopTrio from "../assets/photo-laptop-trio.jpg";
+import photoLaptopFriends from "../assets/photo-laptop-friends.jpg";
+import photoTableChat from "../assets/photo-table-chat.jpg";
+import photoCodingGroup from "../assets/photo-coding-group.jpg";
+import photoWhiteboardWorkshop from "../assets/photo-whiteboard-workshop.jpg";
+import photoBuildingGroup from "../assets/photo-building-group.jpg";
+// TODO: photos.hackclub.com has no public Scrapyard photos yet, so this one is the original
 import scrapyard from "../assets/scrapyard.png";
-import daydream from "../assets/daydream.png";
-import campfire from "../assets/campfire.png";
+import daydream from "../assets/daydream.jpg";
+import campfire from "../assets/campfire.jpg";
 
 // The only static route; everything else renders on the server (see astro.config.mjs)
 export const prerender = true;
@@ -38,24 +44,45 @@ const navLinks = [
   { label: "FAQ", href: "#faq" },
 ];
 
-const photos = {
-  friends: {
-    src: photoFriends,
-    alt: "A group of teenagers smiling around a table of food at a Hack Club event",
+const aboutPhotos = [
+  {
+    src: photoLaptopTrio,
+    alt: "Three teens leaning in around their laptops, working through a project together at Counterspell Ottawa",
   },
-  jam: {
-    src: photoJam,
-    alt: "A room full of teenagers coding on laptops at a Hack Club event",
+  {
+    src: photoLaptopFriends,
+    alt: "Two teens sitting together in a booth with their laptops at Counterspell Ottawa",
   },
-};
+];
 
 const steps = [
-  { text: "Sign up for a Cocoa event near you!", photo: photos.friends },
-  { text: "Bring your friends along (or make new ones on the day)!", photo: photos.jam },
-  { text: "Learn from our workshops, enjoy free food, snacks and merch!", photo: photos.friends },
+  {
+    text: "Sign up for a Cocoa event near you!",
+    photo: {
+      src: photoTableChat,
+      alt: "Teens chatting and working around a table of laptops and snacks at a Hack Club event",
+    },
+  },
+  {
+    text: "Bring your friends along (or make new ones on the day)!",
+    photo: {
+      src: photoCodingGroup,
+      alt: "A group of smiling teens coding side by side on their laptops",
+    },
+  },
+  {
+    text: "Learn from our workshops, enjoy free food, snacks and merch!",
+    photo: {
+      src: photoWhiteboardWorkshop,
+      alt: "Two teens leading a workshop, one speaking into a microphone while the other writes on a whiteboard",
+    },
+  },
   {
     text: "Build your own customisable corner of the internet, and share with the world!",
-    photo: photos.jam,
+    photo: {
+      src: photoBuildingGroup,
+      alt: "A table of teens building their projects on laptops at Counterspell Ottawa",
+    },
   },
 ];
 
@@ -166,14 +193,14 @@ const events = [
     href: "https://daydream.hackclub.com",
     text: "Student led game jams in 200 cities globally, from London to NYC to Sydney!",
     photo: daydream,
-    alt: "Teens gathered excitedly around a laptop at a Daydream game jam",
+    alt: "Teens coding on their laptops while a mentor looks on at Daydream Columbus",
   },
   {
     name: "Campfire",
     href: "https://campfire.hackclub.com",
     text: "Our largest game yet! 10k teens, 1 weekend, making games at the same time!",
     photo: campfire,
-    alt: "Teens working together on laptops at a Campfire event",
+    alt: "Teens working together around a long table at Campfire Baltimore",
   },
 ];
 ---
@@ -271,14 +298,7 @@ const events = [
             {mapArrow.map((d) => <path d={d} />)}
           </svg>
 
-          <WobblyImage
-            src={map}
-            alt="Map of the US and Canada showing Cocoa event locations"
-            radius={28}
-            strokeWidth={9}
-            seed={100}
-            class="w-full"
-          />
+          <EventMap class="w-full" />
         </figure>
       </main>
     </div>
@@ -298,8 +318,18 @@ const events = [
           </Card>
 
           <div class="grid w-full grid-cols-2 items-center gap-[4cqw] lg:gap-[3cqw]">
-            <Image {...photos.friends} sizes="(min-width: 1024px) 27vw, 50vw" class="h-auto w-full" />
-            <Image {...photos.jam} sizes="(min-width: 1024px) 27vw, 50vw" class="h-auto w-full" />
+            {
+              aboutPhotos.map((photo, i) => (
+                <WobblyImage
+                  {...photo}
+                  frameWidth={400}
+                  radius={30}
+                  strokeWidth={6}
+                  seed={250 + i}
+                  class="w-full"
+                />
+              ))
+            }
           </div>
         </div>
 
@@ -347,13 +377,13 @@ const events = [
                 <h3 class="mb-[0.6em] font-display text-card-title leading-tight">Step {i + 1}</h3>
                 <p class="text-card-body leading-snug">{text}</p>
               </Card>
-              <Image
+              <WobblyImage
                 {...photo}
-                sizes="(min-width: 1024px) 26vw, 80vw"
-                class:list={[
-                  "mx-auto h-auto w-4/5 lg:w-[78%]",
-                  i % 2 === 1 && "lg:col-start-1",
-                ]}
+                frameWidth={400}
+                radius={30}
+                strokeWidth={6}
+                seed={310 + i}
+                class:list={["mx-auto w-4/5 lg:w-[78%]", i % 2 === 1 && "lg:col-start-1"]}
               />
             </>
           ))
@@ -395,6 +425,7 @@ const events = [
                   <WobblyImage
                     src={photo}
                     alt={alt}
+                    frameWidth={374}
                     radius={30}
                     strokeWidth={6}
                     seed={500 + i}

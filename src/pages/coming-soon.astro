@@ -1,0 +1,23 @@
+---
+import AppBase from "../layouts/AppBase.astro";
+import AppCard from "../components/app/AppCard.astro";
+
+// Static, like the homepage: it never changes per visitor
+export const prerender = true;
+---
+
+<AppBase title="Coming soon · Cocoa">
+  <main class="@container mx-auto flex min-h-svh max-w-xl flex-col justify-center px-4 py-12">
+    <AppCard class="text-center">
+      <h1 class="font-display text-app-title leading-tight">Coming soon!</h1>
+      <p class="mt-4 text-lg leading-snug">
+        The Cocoa organizer platform is for event organizers only, and isn’t open yet. Once your
+        event is confirmed, this is where you’ll manage it.
+      </p>
+      <p class="mt-4 text-lg leading-snug">
+        Questions? Email <a href="mailto:cocoa@hackclub.com" class="link hover:text-pastel-blue-300">cocoa@hackclub.com</a>.
+      </p>
+      <a href="/" class="btn btn-primary mt-6 text-lg">Back to the Cocoa website</a>
+    </AppCard>
+  </main>
+</AppBase>

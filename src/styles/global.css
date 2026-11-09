@@ -111,6 +111,9 @@
   --text-hero: clamp(1.75rem, min(calc(3 * var(--page-vw)), 6vh), 3.75rem);
   --text-hero-sub: clamp(1.125rem, min(calc(2.25 * var(--page-vw)), 4.5vh), 2.75rem);
   --text-cta: clamp(1rem, min(calc(1.6 * var(--page-vw)), 3.2vh), 2rem);
+  /* Popups sit outside any section, so they scale with the page instead of a container */
+  --text-popup-title: clamp(1.75rem, calc(2.2 * var(--page-vw)), 2.75rem);
+  --text-popup-body: clamp(1.0625rem, calc(1.2 * var(--page-vw)), 1.5rem);
 
   /* Content type: scales with the width of the nearest @container */
   --text-section-title: clamp(1.5rem, 3.3cqw, 4rem);

@@ -43,7 +43,7 @@ it. Then wait for a yes before making it or writing code that relies on it.
 | Ledger | Yes |
 | Notes | Yes |
 | Log | Yes |
-| Application | No, still being built (it has Airtable's starter fields for now) |
+| Application | Partly: only the fields the homepage map reads (see [Application](#application)) |
 
 ## How the tables connect
 
@@ -72,6 +72,7 @@ One row per Cocoa event.
 | Ledger | Link to Ledger | |
 | Cocoa HQ - Notes | Long text | Free-text notes from HQ, separate from the Notes table |
 | Notes | Link to Notes | |
+| Application | Link to Application | The host application the event came from |
 | OLD Notes - delete | Link to Notes | Left over from a wrong link, see [Cleanup](#cleanup-left-to-do). Don't use |
 
 ## Organizers
@@ -95,6 +96,7 @@ One row per organizer, including HQ staff.
 | Date of Birth | Date | |
 | Log | Link to Log | |
 | Notes | Link to Notes | |
+| Application | Link to Application | The organizer's host application |
 
 ## Attendees
 
@@ -154,6 +156,21 @@ An audit trail of changes.
 | Updated Value | Single line text | |
 | Action Taken At | Created time | |
 | Notes | Link to Notes | |
+
+## Application
+
+One row per application to host a Cocoa event. Its primary field is an `ID` formula. It holds
+applicants' personal details (names, birthday, address, phone), so **public features must
+request only the fields they need** (`list(table, { fields })` in `src/lib/airtable.ts`).
+Events and Organizers both link to it through an `Application` field.
+
+Only the fields the platform uses are listed here; run `npm run schema -- Application` for all
+of them.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| Which city or region are you organizing Cocoa in? | Single line text | Free text. The homepage map turns it into a pin (`/api/map-pins.json`, `src/lib/geocode.ts`) |
+| Which country are you running Cocoa in? | Single select | `United States`, `Canada`. Narrows the map's place search |
 
 ## YSWS Project Submission
 
