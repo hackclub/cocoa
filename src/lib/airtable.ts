@@ -50,14 +50,18 @@ export function createAirtable(token: string, baseId: string) {
     /**
      * Every record in a table, following Airtable's pages of 100. `fields` limits the response
      * to those fields, so a public feature can read a table holding personal details without
-     * ever receiving them
+     * ever receiving them. `filter` is an Airtable formula; only records it's true for come back
      */
-    async list<Fields>(table: string, { fields }: { fields?: string[] } = {}): Promise<AirtableRecord<Fields>[]> {
+    async list<Fields>(
+      table: string,
+      { fields, filter }: { fields?: string[]; filter?: string } = {},
+    ): Promise<AirtableRecord<Fields>[]> {
       const records: AirtableRecord<Fields>[] = [];
       let offset: string | undefined;
       do {
         const query = new URLSearchParams({ pageSize: "100" });
         for (const field of fields ?? []) query.append("fields[]", field);
+        if (filter) query.set("filterByFormula", filter);
         if (offset) query.set("offset", offset);
         const page = await request<{ records: AirtableRecord<Fields>[]; offset?: string }>(`${tablePath(table)}?${query}`);
         records.push(...page.records);

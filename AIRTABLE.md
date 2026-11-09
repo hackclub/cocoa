@@ -169,8 +169,9 @@ of them.
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| Which city or region are you organizing Cocoa in? | Single line text | Free text. The homepage map turns it into a pin (`/api/map-pins.json`, `src/lib/geocode.ts`) |
+| Which city or region are you organizing Cocoa in? | Single line text | Free text. The homepage map turns it into a pin for approved applications, rounded to about 10 km (`/api/map-pins.json`, `src/lib/geocode.ts`) |
 | Which country are you running Cocoa in? | Single select | `United States`, `Canada`. Narrows the map's place search |
+| Status | Single select | `Approved`, `Rejected`, `Pending review`, `In review`. The map only shows `Approved` |
 
 ## YSWS Project Submission
 

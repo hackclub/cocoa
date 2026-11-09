@@ -12,7 +12,7 @@ const open = flags.eventMap;
 ---
 
 {/*
-  A Leaflet map of everywhere people have applied to host, with pins from /api/map-pins.json.
+  A Leaflet map of every approved Cocoa event, with pins from /api/map-pins.json.
   The hand-drawn frame is drawn by the script below: the map is clipped to the frame's inner
   edge, and the frame sits on top of it.
 */}
@@ -57,8 +57,8 @@ const open = flags.eventMap;
             so you can find the one closest to you.
           </p>
           <p class="text-popup-body leading-snug text-white/85">
-            The pins you can see are everywhere people have applied to host so far. Grab a hot
-            chocolate and check back soon!
+            The pins you can see are the events we’ve said yes to so far. Grab a hot chocolate
+            and check back soon!
           </p>
           <form method="dialog" class="mt-[0.4em] text-popup-body">
             <button class="btn btn-primary font-semibold" autofocus>Sounds sweet!</button>
@@ -80,7 +80,7 @@ const open = flags.eventMap;
   // Matches the old map image's frame, in CSS pixels
   const RADIUS = 28;
   const STROKE = 9;
-  // The contiguous US and southern Canada, where nearly every applicant is
+  // The contiguous US and southern Canada, where nearly every event is
   const BOUNDS: L.LatLngBoundsExpression = [
     [25, -124],
     [54, -64],

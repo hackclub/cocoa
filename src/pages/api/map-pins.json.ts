@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { getApplicationAreas } from "../../lib/data";
 import { cachedPoint, geocode, type Point } from "../../lib/geocode";
 
-// The pins on the homepage map: one per city or region someone has applied to host Cocoa in.
+// The pins on the homepage map: one per city or region with an approved Cocoa event.
 // Only coordinates leave the server, never what the applicant typed or anything else about them.
 
 // How long a request waits for new places before answering with what's found so far. Lookups
@@ -26,14 +26,15 @@ export const GET: APIRoute = async () => {
     await Promise.race([Promise.all(lookups), new Promise((resolve) => setTimeout(resolve, WAIT_MS))]);
   }
 
-  // Rounded to about 100 m and merged, so two spellings of one city make one pin
+  // Rounded to 1 decimal place (about 10 km), so a pin never points closer than the town even if
+  // someone typed an address, and merged, so two spellings of one city make one pin
   const pins = new Map<string, Point>();
   let pending = 0;
   for (const { place, country } of areas) {
     const point = cachedPoint(place, country);
     if (point === undefined) pending++;
     if (!point) continue;
-    const pin = { lat: Math.round(point.lat * 1000) / 1000, lng: Math.round(point.lng * 1000) / 1000 };
+    const pin = { lat: Math.round(point.lat * 10) / 10, lng: Math.round(point.lng * 10) / 10 };
     pins.set(`${pin.lat},${pin.lng}`, pin);
   }
 
