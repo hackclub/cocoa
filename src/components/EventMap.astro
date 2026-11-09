@@ -1,0 +1,174 @@
+---
+import Card from "./Card.astro";
+import { flags } from "../lib/flags";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+// Until the map opens, it can't be panned or zoomed, and clicking it explains why
+const open = flags.eventMap;
+---
+
+{/*
+  A Leaflet map of everywhere people have applied to host, with pins from /api/map-pins.json.
+  The hand-drawn frame is drawn by the script below: the map is clipped to the frame's inner
+  edge, and the frame sits on top of it.
+*/}
+<div
+  data-event-map
+  data-open={String(open)}
+  class:list={["relative isolate aspect-3/2 text-chocolate-700", className]}
+>
+  <div data-map class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
+  <svg
+    data-frame
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 z-1100 size-full overflow-visible"
+  >
+    <path fill-rule="evenodd" class="fill-chocolate-700"></path>
+  </svg>
+  {
+    !open && (
+      <button
+        type="button"
+        data-coming-soon
+        aria-haspopup="dialog"
+        aria-label="Map of Cocoa events across the US and Canada (coming soon)"
+        class="absolute inset-0 z-1200 cursor-pointer rounded-[28px] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+      />
+    )
+  }
+</div>
+
+{
+  !open && (
+    <dialog id="map-coming-soon" class="modal" aria-labelledby="map-coming-soon-title">
+      <div class="modal-box w-[min(92vw,44rem)] max-w-none overflow-visible bg-transparent p-0 shadow-none">
+        {/* Card's padding scales with a section, so the popup sets its own (! beats Card's) */}
+        <Card class="flex flex-col items-center gap-[0.9em] px-[clamp(1.5rem,2.5vw,3rem)]! py-[clamp(1.5rem,2.5vw,2.75rem)]! text-center">
+          <h2 id="map-coming-soon-title" class="font-display text-popup-title leading-tight">
+            Coming soon!
+          </h2>
+          <p class="text-popup-body leading-snug">
+            We’re still stirring through all the applications to host Cocoa! Once every one has
+            been reviewed, this map will fill up with every Cocoa event across the US and Canada,
+            so you can find the one closest to you.
+          </p>
+          <p class="text-popup-body leading-snug text-white/85">
+            The pins you can see are everywhere people have applied to host so far. Grab a hot
+            chocolate and check back soon!
+          </p>
+          <form method="dialog" class="mt-[0.4em] text-popup-body">
+            <button class="btn btn-primary font-semibold" autofocus>Sounds sweet!</button>
+          </form>
+        </Card>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button>Close</button>
+      </form>
+    </dialog>
+  )
+}
+
+<script>
+  import L from "leaflet";
+  import "leaflet/dist/leaflet.css";
+  import { wobblyOutline } from "../lib/wobble";
+
+  // Matches the old map image's frame, in CSS pixels
+  const RADIUS = 28;
+  const STROKE = 9;
+  // The contiguous US and southern Canada, where nearly every applicant is
+  const BOUNDS: L.LatLngBoundsExpression = [
+    [25, -124],
+    [54, -64],
+  ];
+  // While pins are still being looked up, ask again this often, a limited number of times
+  const POLL_MS = 5000;
+  const MAX_POLLS = 24;
+
+  const pinIcon = L.divIcon({
+    className: "text-chocolate-700",
+    html: `<svg viewBox="0 0 24 32" width="22" height="30" aria-hidden="true" class="drop-shadow-sm">
+      <path fill="currentColor" d="M12 1C6.2 1 1.5 5.6 1.5 11.4 1.5 19.2 12 31 12 31s10.5-11.8 10.5-19.6C22.5 5.6 17.8 1 12 1Z"/>
+      <circle cx="12" cy="11.5" r="4.6" class="fill-pastel-pink-300"/>
+    </svg>`,
+    iconSize: [22, 30],
+    iconAnchor: [11, 30],
+  });
+
+  document.querySelectorAll<HTMLElement>("[data-event-map]").forEach((root) => {
+    const open = root.dataset.open === "true";
+    const mapEl = root.querySelector<HTMLElement>("[data-map]")!;
+    const frame = root.querySelector<SVGPathElement>("[data-frame] path")!;
+
+    const map = L.map(mapEl, {
+      zoomControl: open,
+      dragging: open,
+      touchZoom: open,
+      doubleClickZoom: open,
+      boxZoom: open,
+      keyboard: open,
+      scrollWheelZoom: false,
+      zoomSnap: 0.25,
+    });
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+    map.fitBounds(BOUNDS);
+
+    // Redraw the frame and refit the map whenever it changes size
+    new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      const shape = wobblyOutline({ width, height, radius: RADIUS, strokeWidth: STROKE, seed: 100 });
+      frame.setAttribute("d", `${shape.outer}${shape.inner}`);
+      mapEl.style.clipPath = `path("${shape.inner}")`;
+      map.invalidateSize();
+      if (!open) map.fitBounds(BOUNDS);
+    }).observe(root);
+
+    const pins = L.layerGroup().addTo(map);
+    const loadPins = async (poll = 0) => {
+      try {
+        const response = await fetch("/api/map-pins.json");
+        if (!response.ok) return;
+        const { pins: points, pending } = (await response.json()) as {
+          pins: { lat: number; lng: number }[];
+          pending: number;
+        };
+        pins.clearLayers();
+        for (const { lat, lng } of points) {
+          L.marker([lat, lng], { icon: pinIcon, keyboard: false, interactive: open }).addTo(pins);
+        }
+        if (pending > 0 && poll < MAX_POLLS) setTimeout(() => loadPins(poll + 1), POLL_MS);
+      } catch {
+        // The map still works without pins, so a failed request is left alone
+      }
+    };
+    loadPins();
+
+    const dialog = document.querySelector<HTMLDialogElement>("#map-coming-soon");
+    root.querySelector("[data-coming-soon]")?.addEventListener("click", () => dialog?.showModal());
+  });
+</script>
+
+<style>
+  /* OpenStreetMap's tiles, softened and warmed a little to sit with the painted background */
+  [data-event-map] :global(.leaflet-tile-pane) {
+    filter: saturate(0.7) sepia(0.15) brightness(1.03);
+  }
+
+  /* Leaflet's attribution, in Cocoa's colours and clear of the frame */
+  [data-event-map] :global(.leaflet-control-attribution) {
+    margin: 0 18px 10px 0;
+    border-radius: 9999px;
+    padding: 0 0.6em;
+    background: rgb(255 255 255 / 0.75);
+    font-family: inherit;
+    font-size: 10px;
+  }
+</style>

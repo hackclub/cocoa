@@ -47,12 +47,17 @@ export function createAirtable(token: string, baseId: string) {
   const tablePath = (table: string) => encodeURIComponent(table);
 
   return {
-    /** Every record in a table, following Airtable's pages of 100 */
-    async list<Fields>(table: string): Promise<AirtableRecord<Fields>[]> {
+    /**
+     * Every record in a table, following Airtable's pages of 100. `fields` limits the response
+     * to those fields, so a public feature can read a table holding personal details without
+     * ever receiving them
+     */
+    async list<Fields>(table: string, { fields }: { fields?: string[] } = {}): Promise<AirtableRecord<Fields>[]> {
       const records: AirtableRecord<Fields>[] = [];
       let offset: string | undefined;
       do {
         const query = new URLSearchParams({ pageSize: "100" });
+        for (const field of fields ?? []) query.append("fields[]", field);
         if (offset) query.set("offset", offset);
         const page = await request<{ records: AirtableRecord<Fields>[]; offset?: string }>(`${tablePath(table)}?${query}`);
         records.push(...page.records);
