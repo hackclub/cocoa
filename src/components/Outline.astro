@@ -2,9 +2,11 @@
 interface Props {
   /** Classes for the outline shape: its `rx` and `stroke-width` */
   class?: string;
+  /** The fill colour class, brown by default (a pastel breaks up the brown, as on the showcase) */
+  fill?: string;
 }
 
-const { class: className } = Astro.props;
+const { class: className, fill = "fill-chocolate-300" } = Astro.props;
 ---
 
 {/*
@@ -16,10 +18,10 @@ const { class: className } = Astro.props;
   <rect
     width="100%"
     height="100%"
-    class:list={["fill-chocolate-300 stroke-chocolate-700", className]}
+    class:list={[fill, "stroke-chocolate-700", className]}
   ></rect>
   <path class="fill-chocolate-700"></path>
-  <path class="fill-chocolate-300"></path>
+  <path class={fill}></path>
 </svg>
 
 <script>

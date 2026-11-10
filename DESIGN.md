@@ -131,7 +131,8 @@ different strength, which is why this code exists.
 | Need | Use |
 | --- | --- |
 | A box with an outline and brown fill (cards, headings) | `<Card>` ([Card.astro](src/components/Card.astro)): padding, white text, outline included |
-| An outline behind custom content (form, FAQ row) | `<Outline class="[rx:…] [stroke-width:…]" />` inside a `relative isolate` parent ([Outline.astro](src/components/Outline.astro)) |
+| An outline behind custom content (form, FAQ row) | `<Outline class="[rx:…] [stroke-width:…]" />` inside a `relative isolate` parent ([Outline.astro](src/components/Outline.astro)). Pass `fill="fill-pastel-…"` for a pastel fill instead of brown |
+| A screenshot of a website in a hand-drawn browser window | `<SiteWindow src alt address fill seed />` ([SiteWindow.astro](src/components/SiteWindow.astro)), with a 16:10 screenshot |
 | A photo or map with a rounded wobbly frame | `<WobblyImage src alt radius strokeWidth seed />` ([WobblyImage.astro](src/components/WobblyImage.astro)) |
 | An arrow or other drawn line | `wobblyLine(cubic(...) or polyline(...), strokeWidth, seed)` rendered as `<path fill="currentColor">` |
 | A wavy top edge on a coloured block | `wobblyEdge(width, height, seed)`, as on the footer |
@@ -198,6 +199,12 @@ way, rather than repeating the same classes on every use.
 
 - **Section headings** sit in their own `Card`, as in "Here's how you can get involved!",
   "Frequently Asked Questions" and the past-events heading.
+- **The showcase** ("This is what you can learn to make!") is pastel on purpose, to break up
+  the brown: a `pastel-yellow-300` heading (an `Outline` with a pastel fill and `chocolate-700`
+  text) and `SiteWindow`s in blue, pink and yellow, tilted slightly like pinned-up pictures.
+  Keep pastels for sections like this, not for ordinary cards. Screenshots are cropped to 16:10
+  with the content centred; sites with a plain background are padded with that colour rather
+  than cut.
 - **Primary button:** `btn btn-primary`.
 - **Secondary button on brown:** `btn btn-outline border-white text-white hover:border-white
   hover:bg-white hover:text-chocolate-700`.
@@ -221,8 +228,8 @@ way, rather than repeating the same classes on every use.
 - **The hero map** (`EventMap`) is a Leaflet map of OpenStreetMap tiles, clipped to a wobbly
   frame that its script redraws on resize. Pins come from `/api/map-pins.json`. While
   `flags.eventMap` is off it can't be moved and clicking it opens the "Coming soon" popup.
-- **Section ids** match the nav and footer links: `#about`, `#get-involved`, `#past-events`,
-  `#faq`, plus `#map` and `#email` in the hero.
+- **Section ids** match the nav and footer links: `#about`, `#get-involved`, `#showcase`,
+  `#past-events`, `#faq`, plus `#map` and `#email` in the hero.
 
 ## Motion
 
