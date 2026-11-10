@@ -21,6 +21,11 @@ import photoBuildingGroup from "../assets/photo-building-group.jpg";
 import scrapyard from "../assets/scrapyard.png";
 import daydream from "../assets/daydream.jpg";
 import campfire from "../assets/campfire.jpg";
+import SiteWindow from "../components/SiteWindow.astro";
+// Personal websites by Hack Clubbers, screenshotted and centred at 16:10
+import siteSpwrench from "../assets/site-partavocado.png";
+import siteAshllee from "../assets/site-ashllee.png";
+import siteHex4 from "../assets/site-neven.png";
 
 // The only static route; everything else renders on the server (see astro.config.mjs)
 export const prerender = true;
@@ -28,6 +33,7 @@ export const prerender = true;
 // Hand-drawn arrows: a curved line plus a head for each, drawn in that order
 const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264, 45], [292, 48], [285, 75])];
 const stepsArrow = [cubic([8, 30], [60, -8], [190, 10], [172, 188]), polyline([150, 168], [172, 190], [196, 176])];
+const showcaseArrow = [cubic([10, 30], [150, -10], [260, 40], [240, 168]), polyline([216, 146], [240, 172], [264, 146])];
 const eventsArrow = [cubic([315, 50], [260, -5], [60, -10], [30, 170]), polyline([6, 150], [30, 176], [52, 148])];
 
 const navLinks = [
@@ -172,6 +178,34 @@ const faqColumns = [
   ],
 ];
 
+// The showcase windows: each is a pastel, so this section breaks up the brown cards around it
+const sites = [
+  {
+    handle: "@partavocado",
+    href: "https://spwrench.ca/",
+    address: "spwrench.ca",
+    screenshot: siteSpwrench,
+    alt: "partavocado’s website: bold white text in dashed boxes on black, about living in Ontario, a homemade keyboard and a Raspberry Pi server",
+    fill: "fill-pastel-blue-300",
+  },
+  {
+    handle: "@ashllee",
+    href: "https://mynameisashllee.github.io/",
+    address: "mynameisashllee.github.io",
+    screenshot: siteAshllee,
+    alt: "ashllee’s website: “hi! i’m akshara.” above hand-painted keychain charms, a strawberry, a tamagotchi and a jellyfish, that lead to the other pages",
+    fill: "fill-pastel-pink-300",
+  },
+  {
+    handle: "@neven",
+    href: "https://hex4.xyz/",
+    address: "hex4.xyz",
+    screenshot: siteHex4,
+    alt: "neven’s website: a glassy card saying “hey! i’m hex4. welcome to my little corner of the internet.” over dark purple waves",
+    fill: "fill-pastel-yellow-300",
+  },
+];
+
 const events = [
   {
     name: "Scrapyard",
@@ -185,14 +219,14 @@ const events = [
     href: "https://daydream.hackclub.com",
     text: "Student led game jams in 200 cities globally, from London to NYC to Sydney!",
     photo: daydream,
-    alt: "Teens coding on their laptops while a mentor looks on at Daydream Columbus",
+    alt: "A big group of grinning teens squeezed into a selfie, throwing peace signs, at Daydream Columbus",
   },
   {
     name: "Campfire",
     href: "https://campfire.hackclub.com",
     text: "Our largest game yet! 10k teens, 1 weekend, making games at the same time!",
     photo: campfire,
-    alt: "Teens working together around a long table at Campfire Baltimore",
+    alt: "Teens holding up their new tote bags around a busy table of laptops at Campfire Belgrade",
   },
 ];
 ---
@@ -383,6 +417,64 @@ const events = [
           ))
         }
       </div>
+    </section>
+
+    {/*
+      Real personal websites, each in a hand-drawn browser window. The heading and windows are
+      pastel rather than brown, and the windows sit at slight angles like pinned-up pictures.
+    */}
+    <section id="showcase" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <div class="mx-auto flex max-w-2xl items-start justify-center gap-[3cqw] lg:max-w-none">
+        <div
+          class="relative isolate w-full px-[clamp(1rem,2cqw,2.5rem)] py-[clamp(1rem,2.4cqw,3rem)] text-center text-chocolate-700 lg:w-fit lg:px-[3cqw]"
+          data-reveal
+        >
+          <Outline
+            fill="fill-pastel-yellow-300"
+            class="[rx:clamp(1rem,1.7cqw,2rem)] [stroke-width:clamp(5px,0.6cqw,10px)]"
+          />
+          <h2 class="font-display text-section-title leading-tight lg:whitespace-nowrap">
+            This is what you can learn to make!
+          </h2>
+        </div>
+        <DrawnArrow
+          lines={showcaseArrow}
+          strokeWidth={6}
+          seed={600}
+          width={300}
+          height={190}
+          class="mt-[3cqw] hidden w-[13%] text-chocolate-700 lg:block"
+        />
+      </div>
+
+      <ul
+        class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[6vh] md:max-w-none md:grid-cols-3 md:items-start md:gap-[3cqw] lg:mt-[4cqw] lg:w-[92%]"
+      >
+        {
+          sites.map(({ handle, href, address, screenshot, alt, fill }, i) => (
+            <li
+              data-reveal
+              class:list={[
+                ["md:-rotate-[1.5deg]", "md:mt-[4cqw] md:rotate-1", "md:-rotate-1"][i],
+              ]}
+            >
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener"
+                class="group block rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+              >
+                <SiteWindow src={screenshot} alt={alt} address={address} fill={fill} seed={610 + i * 10} class="w-full" />
+                <p class="relative isolate mx-auto mt-[1.2em] w-fit px-[0.9em] py-[0.25em] font-display text-card-title text-chocolate-700">
+                  <Outline fill={fill} class="[rx:0.8em] [stroke-width:clamp(4px,0.4cqw,6px)]" />
+                  {handle}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </section>
 
     <section id="past-events" class="@container mx-auto max-w-page px-gutter py-[6vh]">
