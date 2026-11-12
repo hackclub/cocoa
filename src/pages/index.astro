@@ -23,8 +23,8 @@ import daydream from "../assets/daydream.jpg";
 import campfire from "../assets/campfire.jpg";
 import SiteWindow from "../components/SiteWindow.astro";
 // Personal websites by Hack Clubbers, screenshotted and centred at 16:10
-import siteSpwrench from "../assets/site-partavocado.png";
-import siteAshllee from "../assets/site-ashllee.png";
+import siteSpwrench from "../assets/site-bowl.png";
+import sitePartavocado from "../assets/site-partavocado.png";
 import siteHex4 from "../assets/site-neven.png";
 
 // The only static route; everything else renders on the server (see astro.config.mjs)
@@ -178,26 +178,31 @@ const faqColumns = [
   ],
 ];
 
-// The showcase windows: each is a pastel, so this section breaks up the brown cards around it
+// The showcase windows: each is a pastel, so this section breaks up the brown cards around it.
+// `age` shows next to the handle
 const sites = [
   {
-    handle: "@partavocado",
+    handle: "@bowl",
+    age: "16",
     href: "https://spwrench.ca/",
     address: "spwrench.ca",
     screenshot: siteSpwrench,
-    alt: "partavocado’s website: bold white text in dashed boxes on black, about living in Ontario, a homemade keyboard and a Raspberry Pi server",
+    alt: "bowl’s website: bold white text in dashed boxes on black, about living in Ontario, a homemade keyboard and a Raspberry Pi server",
     fill: "fill-pastel-blue-300",
   },
   {
-    handle: "@ashllee",
-    href: "https://mynameisashllee.github.io/",
-    address: "mynameisashllee.github.io",
-    screenshot: siteAshllee,
-    alt: "ashllee’s website: “hi! i’m akshara.” above hand-painted keychain charms, a strawberry, a tamagotchi and a jellyfish, that lead to the other pages",
+    handle: "@partavacado",
+    age: "15",
+    // From their GitHub profile; the screenshot didn't show the address
+    href: "https://partavocado.cc/",
+    address: "partavocado.cc",
+    screenshot: sitePartavocado,
+    alt: "partavocado’s website: “james lin/” in monospace on charcoal, with a file-tree menu of about, projects, posts, papers and resume",
     fill: "fill-pastel-pink-300",
   },
   {
     handle: "@neven",
+    age: "13",
     href: "https://hex4.xyz/",
     address: "hex4.xyz",
     screenshot: siteHex4,
@@ -451,7 +456,7 @@ const events = [
         class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[6vh] md:max-w-none md:grid-cols-3 md:items-start md:gap-[3cqw] lg:mt-[4cqw] lg:w-[92%]"
       >
         {
-          sites.map(({ handle, href, address, screenshot, alt, fill }, i) => (
+          sites.map(({ handle, age, href, address, screenshot, alt, fill }, i) => (
             <li
               data-reveal
               class:list={[
@@ -468,6 +473,7 @@ const events = [
                 <p class="relative isolate mx-auto mt-[1.2em] w-fit px-[0.9em] py-[0.25em] font-display text-card-title text-chocolate-700">
                   <Outline fill={fill} class="[rx:0.8em] [stroke-width:clamp(4px,0.4cqw,6px)]" />
                   {handle}
+                  <span class="font-sans font-semibold">, {age}</span>
                   <span class="sr-only"> (opens in a new tab)</span>
                 </p>
               </a>
