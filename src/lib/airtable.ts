@@ -1,6 +1,6 @@
 /**
- * A small client for the Airtable REST API (see AIRTABLE.md for the base). It has no Astro
- * imports, so the seed script can use it from plain Node too.
+ * A small, read-only client for the Airtable REST API (see AIRTABLE.md for the base). It has no
+ * Astro imports, so plain Node scripts can use it too.
  */
 
 export interface AirtableRecord<Fields = Record<string, unknown>> {
@@ -14,8 +14,6 @@ const MIN_GAP_MS = 220;
 // After a 429, Airtable asks clients to wait 30 seconds before trying again
 const RATE_LIMIT_WAIT_MS = 30_000;
 const MAX_ATTEMPTS = 4;
-// Airtable's limit for creating or updating records in one request
-const BATCH_SIZE = 10;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -68,25 +66,6 @@ export function createAirtable(token: string, baseId: string) {
         offset = page.offset;
       } while (offset);
       return records;
-    },
-
-    /** Creates records, 10 per request, and returns them in the same order */
-    async create<Fields>(table: string, fields: Partial<Fields>[]): Promise<AirtableRecord<Fields>[]> {
-      const created: AirtableRecord<Fields>[] = [];
-      for (let i = 0; i < fields.length; i += BATCH_SIZE) {
-        const batch = fields.slice(i, i + BATCH_SIZE).map((f) => ({ fields: f }));
-        const result = await request<{ records: AirtableRecord<Fields>[] }>(tablePath(table), {
-          method: "POST",
-          body: JSON.stringify({ records: batch }),
-        });
-        created.push(...result.records);
-      }
-      return created;
-    },
-
-    /** Changes only the given fields of one record */
-    async update<Fields>(table: string, id: string, fields: Partial<Fields>): Promise<AirtableRecord<Fields>> {
-      return request(`${tablePath(table)}/${id}`, { method: "PATCH", body: JSON.stringify({ fields }) });
     },
   };
 }

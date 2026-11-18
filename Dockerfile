@@ -1,4 +1,4 @@
-# The site runs as a Node server (the platform renders on the server), not a static site.
+# The site runs as a Node server (the map's pins come from a server route), not a static site.
 # Set AIRTABLE_TOKEN and AIRTABLE_BASE_ID in the host's environment; they're read at runtime.
 
 FROM node:24-slim AS build
