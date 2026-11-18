@@ -20,16 +20,18 @@ field or select option without the owner's approval**. Write a summary of the ch
 which table, the field's name and type, its options or linked table, and why the platform needs
 it. Then wait for a yes before making it or writing code that relies on it.
 
-## How the platform connects
+## How the site connects
 
-- `src/lib/airtable.ts` is a small REST client. It spaces requests to stay under Airtable's 5
-  requests a second, waits 30 seconds after a 429, retries server errors and follows pagination.
-- `src/lib/data.ts` maps records to the platform's types. It reads Events, Organizers and Ledger
-  whole and keeps each for 10 seconds, so an edit in Airtable can take that long to show.
+The website only reads the base, for the homepage map. The organizer platform that will use the
+other tables isn't built yet (see [PLATFORM.md](PLATFORM.md)).
+
+- `src/lib/airtable.ts` is a small, read-only REST client. It spaces requests to stay under
+  Airtable's 5 requests a second, waits 30 seconds after a 429, retries server errors and
+  follows pagination.
+- `src/lib/applications.ts` reads the approved applications' place fields (see
+  [Application](#application)) and keeps them for 60 seconds.
 - Credentials come from `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` (see `.env.example`), declared
   in `astro.config.mjs` so Astro reads them at runtime and never bundles them.
-- `npm run seed` fills an empty base with test events, organizers and ledger entries
-  (`scripts/seed-airtable.ts`). The `?as=` role preview finds its users by their seeded emails.
 
 ## Tables
 
@@ -105,10 +107,8 @@ field) and `Notes` (link to Notes).
 
 **Attend is the source of truth for attendees.** Attend's sync API copies signups into this
 table, and the platform reads them from here. Don't write attendee changes to Airtable from the
-platform: the next sync would overwrite them. Make them in Attend instead.
-
-The organizer portal's Attendees tab is switched off (`flags.attendeesTab` in
-`src/lib/flags.ts`) until the sync is set up after launch.
+platform: the next sync would overwrite them. Make them in Attend instead. The sync isn't set up
+yet.
 
 ## Ledger
 
@@ -164,7 +164,7 @@ applicants' personal details (names, birthday, address, phone), so **public feat
 request only the fields they need** (`list(table, { fields })` in `src/lib/airtable.ts`).
 Events and Organizers both link to it through an `Application` field.
 
-Only the fields the platform uses are listed here; run `npm run schema -- Application` for all
+Only the fields the site uses are listed here; run `npm run schema -- Application` for all
 of them.
 
 | Field | Type | Notes |

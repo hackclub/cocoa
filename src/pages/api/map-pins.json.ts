@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { getApplicationAreas } from "../../lib/data";
+import { getApplicationAreas } from "../../lib/applications";
 import { cachedPoint, geocode, type Point } from "../../lib/geocode";
 
 // The pins on the homepage map: one per city or region with an approved Cocoa event.

@@ -11,10 +11,9 @@ in-person events across the US and Canada. A single-page Astro 7 site styled wit
 - `npm run preview`: serve the last build
 - `npm start`: run the built server in production (`dist/server/entry.mjs`). It's a Node
   service, not a static site: it needs `HOST=0.0.0.0` and `PORT` in the host's environment
-- `npm run seed`: fill an empty Airtable base with test data
 - `npm run schema`: print the live Airtable schema (read-only)
 
-The platform needs `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` in `.env` (copy `.env.example`).
+The homepage map needs `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` in `.env` (copy `.env.example`).
 
 Use Node 24 (see `.nvmrc`). Astro needs Node ≥ 22.23.4.
 
@@ -23,15 +22,13 @@ Use Node 24 (see `.nvmrc`). Astro needs Node ≥ 22.23.4.
 - `src/pages/index.astro`: the whole page, section by section, with its copy in data arrays in
   the frontmatter
 - Every route renders on the server (Node adapter, `output: "server"`) except the homepage,
-  which sets `prerender = true`
-- `src/pages/organizers/[event]/*` and `src/pages/admin/`: the event platform. It has its own
-  copies of the shared pieces (`AppBase`, `AppCard`, `AppOutline`, `src/styles/app.css`) so its
-  styling can't reach the homepage
-- `src/lib/data.ts`: the platform's data, read from Airtable through `src/lib/airtable.ts`
-  (attendees are still mock); `src/lib/session.ts`:
-  the signed-in user and who can do what (`can`); `src/lib/flags.ts`: switches for unfinished
-  parts (the Attendees tab is off until Attend syncs into Airtable)
-- `src/layouts/AppLayout.astro` / `OrganizerLayout.astro`: the platform's sidebar shell
+  which sets `prerender = true`. The only server route is `src/pages/api/map-pins.json.ts`
+- `src/lib/applications.ts`: approved host applications for the map, read from Airtable through
+  `src/lib/airtable.ts` (read-only) and geocoded by `src/lib/geocode.ts`
+- `src/lib/flags.ts`: switches for unfinished parts (the map is locked behind a "Coming soon"
+  popup until `eventMap` is on)
+- There is no organizer platform yet. [PLATFORM.md](PLATFORM.md) explains how to build it,
+  including how to restore the removed prototype from git
 - `src/components/`: `Card`, `Outline`, `WobblyImage`, `DrawnArrow`, `SiteWindow` (the hand-drawn look), `EventMap` (the
   hero map, with pins from `src/pages/api/map-pins.json.ts`) and `Footer`
 - `src/lib/wobble.ts`: generates the hand-drawn outlines, lines and edges
@@ -52,5 +49,6 @@ Use Node 24 (see `.nvmrc`). Astro needs Node ≥ 22.23.4.
 - Before uploading, storing or deleting images, read [CDN.md](CDN.md) for the Hack Club CDN API.
 - Before any login, session or user-identity work, read [AUTH.md](AUTH.md) for Hack Club Auth
   (OIDC).
+- Before any work on the organizer platform or admin, read [PLATFORM.md](PLATFORM.md).
 
 @DESIGN.md

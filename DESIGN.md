@@ -288,28 +288,5 @@ firefox -headless -no-remote -profile <tmp-dir> -screenshot out.png -window-size
 
 ## The event platform
 
-The organizer portal (`/organizers/[event]/…`) and admin (`/admin`) use the same look as the
-website, made a little denser.
-
-- **Kept apart from the website.** The platform has its own copies of the shared pieces:
-  `AppBase` (of `Layout`), `AppCard` and `AppOutline` (of `Card` and `Outline`), and
-  `src/styles/app.css`, which imports `global.css` and adds the platform's tokens and component
-  defaults. Style the platform there, never in `global.css` or the website's components, so
-  nothing can cascade onto the homepage.
-- **Shell:** `AppLayout` gives a brown (`chocolate-500`) sidebar with a wobbly right edge and the
-  tabs in `font-display`. Below `lg` the sidebar becomes a daisyUI drawer opened from a top bar.
-  `OrganizerLayout` adds the event tabs and the event switcher.
-- **Page titles** sit in an `AppCard`, through `PageTitle`.
-- **Stats** are brown `AppCard`s (`Stat`), with the number in `font-display text-app-stat`.
-- **Tables, forms and lists** go in `<AppCard tone="light">`: a white fill with the same wobbly
-  outline and `chocolate-500` text. White text on `chocolate-300` is too faint for dense content.
-- **Type:** use `text-app-title`, `text-app-heading` and `text-app-stat`. The marketing tokens
-  scale with the hero or section width, which doesn't suit a dashboard.
-- **Fields** (`input`, `select`, `textarea`, `file-input`) have `chocolate-700` borders and a
-  `pastel-blue-700` focus outline, set as defaults in `app.css`.
-- **Badges:** account types use `RoleBadge` (Point of Contact `secondary`, Organizer `primary`,
-  Volunteer `accent`, HQ Staff `neutral`). For yes/no states, use `badge-primary` for yes and
-  `badge-outline` or `badge-ghost` for no.
-- **Permissions** live in `can` in `src/lib/session.ts`. Check them on the server and leave
-  restricted content (such as medical information) out of the HTML, rather than hiding it with
-  CSS.
+There's no organizer platform in the repo yet. Its design (a denser version of this look, kept
+apart from the website's styles) is in [PLATFORM.md](PLATFORM.md#design).
