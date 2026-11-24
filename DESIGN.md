@@ -223,11 +223,11 @@ way, rather than repeating the same classes on every use.
   (`set:html`) so they can hold links.
 - **Popups** are a daisyUI `modal` on a native `<dialog>`, with a `Card` inside a transparent
   `modal-box` and a `modal-backdrop` form so clicking outside closes it. They sit outside any
-  section, so use `text-popup-title` / `text-popup-body` rather than the card tokens (see the
-  map's "Coming soon" popup in `EventMap`).
+  section, so use `text-popup-title` / `text-popup-body` rather than the card tokens. (None are
+  on the homepage now — the map's "Coming soon" popup was removed when the event map launched.)
 - **The hero map** (`EventMap`) is a Leaflet map of OpenStreetMap tiles, clipped to a wobbly
-  frame that its script redraws on resize. Pins come from `/api/map-pins.json`. While
-  `flags.eventMap` is off it can't be moved and clicking it opens the "Coming soon" popup.
+  frame that its script redraws on resize. Pins come from `/api/map-pins.json`. Its tiles load at
+  low priority (via a `createTile` override) so the painted background and photos download first.
 - **Section ids** match the nav and footer links: `#about`, `#get-involved`, `#showcase`,
   `#past-events`, `#faq`, plus `#map` and `#email` in the hero.
 

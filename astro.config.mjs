@@ -15,6 +15,10 @@ export default defineConfig({
       AIRTABLE_BASE_ID: envField.string({ context: "server", access: "secret", startsWith: "app" }),
     },
   },
+  // A warm, light code theme that sits well on the organizer guide's white pages
+  markdown: {
+    shikiConfig: { theme: "rose-pine-dawn" },
+  },
   vite: {
     plugins: [tailwindcss()],
   },

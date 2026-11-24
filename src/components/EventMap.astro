@@ -1,14 +1,9 @@
 ---
-import Card from "./Card.astro";
-import { flags } from "../lib/flags";
-
 interface Props {
   class?: string;
 }
 
 const { class: className } = Astro.props;
-// Until the map opens, it can't be panned or zoomed, and clicking it explains why
-const open = flags.eventMap;
 ---
 
 {/*
@@ -18,7 +13,6 @@ const open = flags.eventMap;
 */}
 <div
   data-event-map
-  data-open={String(open)}
   class:list={["relative isolate aspect-3/2 text-chocolate-700", className]}
 >
   <div data-map class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
@@ -29,48 +23,7 @@ const open = flags.eventMap;
   >
     <path fill-rule="evenodd" class="fill-chocolate-700"></path>
   </svg>
-  {
-    !open && (
-      <button
-        type="button"
-        data-coming-soon
-        aria-haspopup="dialog"
-        aria-label="Map of Cocoa events across the US and Canada (coming soon)"
-        class="absolute inset-0 z-1200 cursor-pointer rounded-[28px] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
-      />
-    )
-  }
 </div>
-
-{
-  !open && (
-    <dialog id="map-coming-soon" class="modal" aria-labelledby="map-coming-soon-title">
-      <div class="modal-box w-[min(92vw,44rem)] max-w-none overflow-visible bg-transparent p-0 shadow-none">
-        {/* Card's padding scales with a section, so the popup sets its own (! beats Card's) */}
-        <Card class="flex flex-col items-center gap-[0.9em] px-[clamp(1.5rem,2.5vw,3rem)]! py-[clamp(1.5rem,2.5vw,2.75rem)]! text-center">
-          <h2 id="map-coming-soon-title" class="font-display text-popup-title leading-tight">
-            Coming soon!
-          </h2>
-          <p class="text-popup-body leading-snug">
-            We’re still stirring through all the applications to host Cocoa! Once every one has
-            been reviewed, this map will fill up with every Cocoa event across the US and Canada,
-            so you can find the one closest to you.
-          </p>
-          <p class="text-popup-body leading-snug text-white/85">
-            The pins you can see are the events we’ve said yes to so far. Grab a hot chocolate
-            and check back soon!
-          </p>
-          <form method="dialog" class="mt-[0.4em] text-popup-body">
-            <button class="btn btn-primary font-semibold" autofocus>Sounds sweet!</button>
-          </form>
-        </Card>
-      </div>
-      <form method="dialog" class="modal-backdrop">
-        <button>Close</button>
-      </form>
-    </dialog>
-  )
-}
 
 <script>
   import L from "leaflet";
@@ -89,6 +42,31 @@ const open = flags.eventMap;
   const POLL_MS = 5000;
   const MAX_POLLS = 24;
 
+  // The OpenStreetMap tiles, built so each tile <img> loads at low priority: the painted
+  // background and photos (the visual assets) get the bandwidth first, then the map fills in.
+  const lowPriorityTiles = (url: string, options: L.TileLayerOptions) => {
+    const layer = L.tileLayer(url, options);
+    // createTile and its helpers are protected in the types; reach past that to override it
+    const inner = layer as unknown as {
+      createTile(coords: L.Coords, done: L.DoneCallback): HTMLElement;
+      getTileUrl(coords: L.Coords): string;
+      _tileOnLoad(done: L.DoneCallback, tile: HTMLElement): void;
+      _tileOnError(done: L.DoneCallback, tile: HTMLElement, e: Event): void;
+    };
+    // Mirrors Leaflet 1.9's createTile, but sets fetchPriority before `src` (afterwards the
+    // browser has already queued the request), and reuses Leaflet's own load/error handlers.
+    inner.createTile = (coords, done) => {
+      const tile = document.createElement("img");
+      tile.fetchPriority = "low";
+      tile.addEventListener("load", inner._tileOnLoad.bind(inner, done, tile));
+      tile.addEventListener("error", inner._tileOnError.bind(inner, done, tile));
+      tile.alt = "";
+      tile.src = inner.getTileUrl(coords);
+      return tile;
+    };
+    return layer;
+  };
+
   // A new pin drops onto the map after `delay` ms; one already shown (no delay) just sits there
   const pinIcon = (delay?: number) =>
     L.divIcon({
@@ -104,35 +82,33 @@ const open = flags.eventMap;
     });
 
   document.querySelectorAll<HTMLElement>("[data-event-map]").forEach((root) => {
-    const open = root.dataset.open === "true";
     const mapEl = root.querySelector<HTMLElement>("[data-map]")!;
     const frame = root.querySelector<SVGPathElement>("[data-frame] path")!;
 
     const map = L.map(mapEl, {
-      zoomControl: open,
-      dragging: open,
-      touchZoom: open,
-      doubleClickZoom: open,
-      boxZoom: open,
-      keyboard: open,
+      // The page scrolls over the map, so only wheel-zoom is off
       scrollWheelZoom: false,
       zoomSnap: 0.25,
     });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    lowPriorityTiles("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
-    map.fitBounds(BOUNDS);
 
-    // Redraw the frame and refit the map whenever it changes size
+    // Redraw the frame whenever the map changes size. The first run also frames the events, once
+    // the map has a real size; after that the view is left as the visitor left it.
+    let fitted = false;
     new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
       const shape = wobblyOutline({ width, height, radius: RADIUS, strokeWidth: STROKE, seed: 100 });
       frame.setAttribute("d", `${shape.outer}${shape.inner}`);
       mapEl.style.clipPath = `path("${shape.inner}")`;
       map.invalidateSize();
-      if (!open) map.fitBounds(BOUNDS);
+      if (!fitted && width > 0 && height > 0) {
+        map.fitBounds(BOUNDS);
+        fitted = true;
+      }
     }).observe(root);
 
     const pins = L.layerGroup().addTo(map);
@@ -151,7 +127,7 @@ const open = flags.eventMap;
           const key = `${lat},${lng}`;
           const icon = pinIcon(seen.has(key) ? undefined : 300 + dropped++ * 120);
           seen.add(key);
-          L.marker([lat, lng], { icon, keyboard: false, interactive: open }).addTo(pins);
+          L.marker([lat, lng], { icon, keyboard: false }).addTo(pins);
         }
         if (pending > 0 && poll < MAX_POLLS) setTimeout(() => loadPins(poll + 1), POLL_MS);
       } catch {
@@ -159,9 +135,6 @@ const open = flags.eventMap;
       }
     };
     loadPins();
-
-    const dialog = document.querySelector<HTMLDialogElement>("#map-coming-soon");
-    root.querySelector("[data-coming-soon]")?.addEventListener("click", () => dialog?.showModal());
   });
 </script>
 
