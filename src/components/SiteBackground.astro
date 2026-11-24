@@ -1,6 +1,7 @@
 ---
 import { getImage } from "astro:assets";
-import art from "../assets/site-bg.png";
+import art from "../assets/new_assets/site-bg-no-cloud.png";
+import topCloud from "../assets/new_assets/top-cloud.png";
 
 /*
  * The painted background behind everything above the footer. The art is tall (about 1:3.2), so
@@ -9,6 +10,10 @@ import art from "../assets/site-bg.png";
  * - Phones and tablets are much taller (up to 1:17), so the art scales to the page's height and
  *   only a strip down the middle shows. They get a centre crop, so they don't download the sides.
  * - Very wide screens lose some of the snow at the bottom, which fades to white anyway.
+ *
+ * The pink cloud in the top-right corner is kept out of this baked art and drawn as its own
+ * layer below, so it keeps its size and place behind the nav at any width instead of being
+ * scaled and cropped with the cover art.
  */
 
 const formats = ["avif", "webp"] as const;
@@ -34,13 +39,33 @@ const full = await Promise.all(
     return { type: `image/${format}`, srcset: image.srcSet.attribute, src: image.src };
   }),
 );
+
+// The top cloud band, kept transparent so it layers over the sky. One native-width copy per
+// format; it's a soft shape, so CSS stretches it to the viewport width with no visible loss.
+const cloud = await Promise.all(
+  formats.map(async (format) => {
+    const image = await getImage({ src: topCloud, width: topCloud.width, format });
+    return { type: `image/${format}`, src: image.src };
+  }),
+);
 ---
 
 <div class="relative isolate">
   <picture class="absolute inset-0 -z-10" aria-hidden="true">
     {cropped.map(({ media, type, srcset }) => <source media={media} type={type} srcset={srcset} />)}
     {full.map(({ type, srcset }) => <source type={type} srcset={srcset} sizes="100vw" />)}
-    <img src={full.at(-1)!.src} alt="" loading="eager" decoding="async" class="size-full object-cover object-top" />
+    {/* The painted art is the hero's backdrop (the LCP), so load it ahead of everything else */}
+    <img src={full.at(-1)!.src} alt="" loading="eager" fetchpriority="high" decoding="async" class="size-full object-cover object-top" />
+  </picture>
+  {/* The cloud covers the nav links wherever they sit: centred and full width while the nav is
+      stacked across the top, and tucked into the top-right corner (as in the baked art) from lg
+      up, where the nav moves beside the logo and the logo keeps its open sky. */}
+  <picture
+    class="pointer-events-none absolute top-0 left-1/2 -z-10 w-full -translate-x-1/2 lg:left-auto lg:right-0 lg:w-[min(55%,1378px)] lg:translate-x-0"
+    aria-hidden="true"
+  >
+    {cloud.slice(0, -1).map(({ type, src }) => <source type={type} srcset={src} />)}
+    <img src={cloud.at(-1)!.src} alt="" loading="eager" decoding="async" class="h-auto w-full" />
   </picture>
   {/* Blends the bottom of the art into the white gap above the footer, wherever it gets cut */}
   <div class="absolute inset-x-0 bottom-0 -z-10 h-[clamp(4rem,10vh,10rem)] bg-linear-to-b from-transparent to-white"></div>

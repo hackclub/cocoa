@@ -25,8 +25,8 @@ Use Node 24 (see `.nvmrc`). Astro needs Node ≥ 22.23.4.
   which sets `prerender = true`. The only server route is `src/pages/api/map-pins.json.ts`
 - `src/lib/applications.ts`: approved host applications for the map, read from Airtable through
   `src/lib/airtable.ts` (read-only) and geocoded by `src/lib/geocode.ts`
-- `src/lib/flags.ts`: switches for unfinished parts (the map is locked behind a "Coming soon"
-  popup until `eventMap` is on)
+- `src/lib/flags.ts`: switches for unfinished parts (currently empty — the event map has
+  launched, so its "Coming soon" switch was removed)
 - There is no organizer platform yet. [PLATFORM.md](PLATFORM.md) explains how to build it,
   including how to restore the removed prototype from git
 - `src/components/`: `Card`, `Outline`, `WobblyImage`, `DrawnArrow`, `SiteWindow` (the hand-drawn look), `EventMap` (the

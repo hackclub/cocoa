@@ -23,6 +23,7 @@ import daydream from "../assets/daydream.jpg";
 import campfire from "../assets/campfire.jpg";
 import SiteWindow from "../components/SiteWindow.astro";
 // Personal websites by Hack Clubbers, screenshotted and centred at 16:10
+import orpheusSticker from "../assets/new_assets/orpheus-sticker.png";
 import siteSpwrench from "../assets/site-bowl.png";
 import sitePartavocado from "../assets/site-partavocado.png";
 import siteHex4 from "../assets/site-neven.png";
@@ -153,7 +154,7 @@ const faqColumns = [
     {
       question: "What is the timeline for organizing?",
       answer:
-        "You’ll get approximately two months to plan your event, starting from when events are confirmed on the 9th of November 2026, to the event running between the 9th and 10th of January in 2027.",
+        "You’ll get approximately two months to plan your event, starting from when events are confirmed on the 9th of November 2026, to the event running between the 16th and 17th of January in 2027.",
     },
     {
       question: "Can I earn volunteering hours?",
@@ -246,7 +247,7 @@ const events = [
       >
         <h1 class="w-4/5 max-w-sm lg:mt-[5vh] lg:w-[min(calc(31*var(--page-vw)),63vh)] lg:max-w-none">
           <a href="/">
-            <Image src={logo} alt="Hack Club Cocoa" loading="eager" class="h-auto w-full" />
+            <Image src={logo} alt="Hack Club Cocoa" loading="eager" fetchpriority="high" class="h-auto w-full" />
           </a>
         </h1>
 
@@ -278,7 +279,7 @@ const events = [
           <p
             class="flex flex-wrap items-center justify-center gap-x-[0.75em] gap-y-1 text-hero-sub font-medium text-chocolate-500 lg:justify-start"
           >
-            <span>Jan 9th–10th, 2027</span>
+            <span>Jan 16th–17th, 2027</span>
             <svg
               viewBox="0 0 24 24"
               class="size-[1em]"
@@ -533,9 +534,22 @@ const events = [
     </section>
 
     <section id="faq" class="@container mx-auto max-w-page px-gutter py-[6vh]">
-      <Card class="mx-auto w-full max-w-2xl text-center lg:w-[40%] lg:max-w-none" data-reveal>
-        <h2 class="font-display text-card-heading leading-tight">Frequently Asked Questions</h2>
-      </Card>
+      {/* Orpheus sits in the empty space beside the heading, hugging his cocoa. Decorative, so
+          he's hidden from screen readers, and he only appears once there's room for him. */}
+      <div class="relative">
+        <Card class="mx-auto w-full max-w-2xl text-center lg:w-[40%] lg:max-w-none" data-reveal>
+          <h2 class="font-display text-card-heading leading-tight">Frequently Asked Questions</h2>
+        </Card>
+
+        <Image
+          src={orpheusSticker}
+          alt=""
+          aria-hidden="true"
+          width={560}
+          class="pointer-events-none absolute top-1/2 left-[72%] hidden w-[13%] -translate-y-1/2 -rotate-[4deg] lg:block"
+          data-reveal
+        />
+      </div>
 
       {/*
         Separate column stacks, so opening a question only moves the ones below it. Each outline

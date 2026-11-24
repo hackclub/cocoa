@@ -1,0 +1,161 @@
+---
+import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import Card from "../../components/Card.astro";
+import Outline from "../../components/Outline.astro";
+import DocsNav from "../../components/DocsNav.astro";
+import Footer from "../../components/Footer.astro";
+import SiteBackground from "../../components/SiteBackground.astro";
+import logo from "../../assets/cocoa_logo_1.png";
+
+// The guide is plain Markdown, so it's built once rather than rendered on every request
+export const prerender = true;
+
+export const getStaticPaths = (async () => {
+  // index.md is /docs itself (getStaticPaths can't see the rest of the frontmatter, so this lives here)
+  const href = (entry: CollectionEntry<"docs">) => (entry.id === "index" ? "/docs" : `/docs/${entry.id}`);
+  const entries = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
+  const pages = entries.map((entry) => ({ title: entry.data.title, href: href(entry) }));
+
+  return entries.map((entry, i) => ({
+    params: { slug: entry.id === "index" ? undefined : entry.id },
+    props: { entry, pages, currentHref: pages[i].href, previous: pages[i - 1], next: pages[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+type Page = { title: string; href: string };
+interface Props {
+  entry: CollectionEntry<"docs">;
+  pages: Page[];
+  currentHref: string;
+  previous?: Page;
+  next?: Page;
+}
+
+const { entry, pages, currentHref, previous, next } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<Layout title={`${entry.data.title} · Cocoa organizer guide`} description={entry.data.description}>
+  <SiteBackground>
+    <div class="@container mx-auto max-w-page px-gutter pt-[4vh] pb-[8vh]">
+      <header class="flex flex-col items-center gap-[2vh] sm:flex-row sm:justify-between">
+        <a href="/" class="inline-block w-[clamp(10rem,16cqw,17rem)] transition-transform hover:-rotate-2 focus-visible:-rotate-2">
+          <Image src={logo} alt="Hack Club Cocoa home" loading="eager" class="h-auto w-full" />
+        </a>
+        <nav aria-label="Site">
+          <ul class="flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-[clamp(1.25rem,2cqw,2.25rem)]">
+            <li><a href="/docs" class="transition-colors hover:text-chocolate-700 focus-visible:text-chocolate-700">Organizer guide</a></li>
+            <li><a href="/" class="transition-colors hover:text-chocolate-700 focus-visible:text-chocolate-700">Back to Cocoa</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <div class="mt-[4vh] grid items-start gap-[4vh] lg:mt-[3cqw] lg:grid-cols-[minmax(15rem,24%)_1fr] lg:gap-[3cqw]">
+        {/* Phones and tablets: the contents fold away above the page */}
+        <div class="relative isolate text-docs-body text-white lg:hidden">
+          <Outline class="[rx:1.25rem] [stroke-width:5px]" />
+          <details class="group collapse rounded-[1.25rem]">
+            <summary class="collapse-title flex list-none items-center justify-between gap-[1em] px-5 py-4 font-display text-[1.25em] focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+              Guide contents
+              <svg
+                viewBox="0 0 24 24"
+                class="size-[0.8em] shrink-0 transition-transform duration-300 ease-bounce group-open:rotate-180"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 5H21L12 20Z" />
+              </svg>
+            </summary>
+            <nav aria-label="Organizer guide" class="collapse-content px-5 pb-5">
+              <DocsNav pages={pages} currentHref={currentHref} headings={headings} />
+            </nav>
+          </details>
+        </div>
+
+        {/* Desktops: the contents stay beside the page as it scrolls */}
+        <Card class="sticky top-[3vh] hidden max-h-[94vh] overflow-y-auto text-docs-body lg:block">
+          <h2 class="font-display text-[1.4em] leading-tight text-pastel-yellow-300">Organizer guide</h2>
+          <nav aria-label="Organizer guide" class="mt-[1em]">
+            <DocsNav pages={pages} currentHref={currentHref} headings={headings} />
+          </nav>
+        </Card>
+
+        {/* The page itself, on white paper so long reading stays easy on the painted background */}
+        <article class="relative isolate min-w-0 px-[clamp(1.25rem,4cqw,4.5rem)] py-[clamp(1.5rem,3.5cqw,4rem)]">
+          <Outline fill="fill-white" class="[rx:clamp(1rem,1.7cqw,2rem)] [stroke-width:clamp(5px,0.5cqw,9px)]" />
+
+          <div class="mx-auto max-w-[44rem]">
+            <h1 class="font-display text-[clamp(2rem,3.3cqw,3.5rem)] leading-tight text-chocolate-700">
+              {entry.data.title}
+            </h1>
+            <p class="mt-[0.5em] text-docs-lead text-chocolate-500">{entry.data.description}</p>
+
+            <div class="docs-prose mt-[2em] text-docs-body" data-checklist={entry.id}>
+              <Content />
+            </div>
+
+            {
+              (previous || next) && (
+                <nav aria-label="Next and previous pages" class="mt-[3em] flex flex-wrap justify-between gap-[0.75em] text-docs-body font-semibold">
+                  {previous ? (
+                    <a href={previous.href} class="btn btn-outline border-chocolate-700 text-chocolate-700 hover:bg-chocolate-700 hover:text-white">
+                      ← {previous.title}
+                    </a>
+                  ) : (
+                    <span />
+                  )}
+                  {next && (
+                    <a href={next.href} class="btn btn-primary">
+                      {next.title} →
+                    </a>
+                  )}
+                </nav>
+              )
+            }
+          </div>
+        </article>
+      </div>
+    </div>
+  </SiteBackground>
+
+  <Footer />
+</Layout>
+
+<script>
+  /*
+   * Markdown task lists ("- [ ] Book a venue") render as disabled checkboxes. They're turned on
+   * here so organizers can tick them off, and remembered in this browser only. If storage is
+   * blocked they still tick, they just don't stay ticked.
+   */
+  document.querySelectorAll<HTMLElement>("[data-checklist]").forEach((prose) => {
+    const key = `cocoa-docs:${prose.dataset.checklist}`;
+    let saved: boolean[] = [];
+    try {
+      saved = JSON.parse(localStorage.getItem(key) ?? "[]");
+    } catch {}
+
+    const boxes = [...prose.querySelectorAll<HTMLInputElement>('li > input[type="checkbox"]')];
+    boxes.forEach((box, i) => {
+      box.disabled = false;
+      box.checked = saved[i] ?? box.checked;
+      // The item's text labels its box, for screen readers and bigger click targets
+      const item = box.parentElement!;
+      box.setAttribute("aria-label", item.textContent!.trim());
+      item.addEventListener("click", (event) => {
+        if (event.target === box || (event.target as HTMLElement).closest("a")) return;
+        box.click();
+      });
+      box.addEventListener("change", () => {
+        try {
+          localStorage.setItem(key, JSON.stringify(boxes.map((b) => b.checked)));
+        } catch {}
+      });
+    });
+  });
+</script>

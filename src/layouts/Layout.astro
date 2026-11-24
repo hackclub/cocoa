@@ -3,9 +3,10 @@ import "../styles/global.css";
 
 interface Props {
   title?: string;
+  description?: string;
 }
 
-const { title = "Hack Club Cocoa" } = Astro.props;
+const { title = "Hack Club Cocoa", description } = Astro.props;
 ---
 
 <!doctype html>
@@ -17,11 +18,14 @@ const { title = "Hack Club Cocoa" } = Astro.props;
     <meta name="generator" content={Astro.generator} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    {/* Warm up the map's tile host so it connects early (tiles are plain <img>, so no crossorigin) */}
+    <link rel="preconnect" href="https://tile.openstreetmap.org" />
     <link
       href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Fredoka:wght@300..700&display=swap"
       rel="stylesheet"
     />
     <title>{title}</title>
+    {description && <meta name="description" content={description} />}
     {/*
       Turns on the scroll-in motion before the first paint, so nothing flashes before hiding.
       If the script below never runs, it's turned off again so nothing stays hidden.
