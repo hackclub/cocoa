@@ -1,27 +1,27 @@
 import type { APIRoute } from "astro";
-import { getApplicationAreas } from "../../lib/applications";
+import { getEventPlaces } from "../../lib/places";
 import { cachedPoint, geocode, type Point } from "../../lib/geocode";
 
-// The pins on the homepage map: one per city or region with an approved Cocoa event.
-// Only coordinates leave the server, never what the applicant typed or anything else about them.
+// The pins on the homepage map: one per city with an approved Cocoa event. Only coordinates leave
+// the server, rounded so a pin never points closer than the town, never the city name itself.
 
 // How long a request waits for new places before answering with what's found so far. Lookups
 // carry on afterwards, and the page asks again while `pending` is above zero
 const WAIT_MS = 2500;
 
 export const GET: APIRoute = async () => {
-  let areas;
+  let places;
   try {
-    areas = await getApplicationAreas();
+    places = await getEventPlaces();
   } catch (error) {
-    console.error("Map pins: couldn't read applications", error);
+    console.error("Map pins: couldn't read places", error);
     return Response.json({ pins: [], pending: 0 }, { status: 503 });
   }
 
-  const unknown = areas.filter(({ place, country }) => cachedPoint(place, country) === undefined);
+  const unknown = places.filter((place) => cachedPoint(place) === undefined);
   if (unknown.length) {
-    const lookups = unknown.map(({ place, country }) =>
-      geocode(place, country).catch((error) => console.error("Map pins: lookup failed", error)),
+    const lookups = unknown.map((place) =>
+      geocode(place).catch((error) => console.error("Map pins: lookup failed", error)),
     );
     await Promise.race([Promise.all(lookups), new Promise((resolve) => setTimeout(resolve, WAIT_MS))]);
   }
@@ -30,10 +30,11 @@ export const GET: APIRoute = async () => {
   // someone typed an address, and merged, so two spellings of one city make one pin
   const pins = new Map<string, Point>();
   let pending = 0;
-  for (const { place, country } of areas) {
-    const point = cachedPoint(place, country);
+  for (const place of places) {
+    const point = cachedPoint(place);
     if (point === undefined) pending++;
-    if (!point) continue;
+    // Re-check the coordinates here too, so one bad value can never reach the map
+    if (!point || !Number.isFinite(point.lat) || !Number.isFinite(point.lng)) continue;
     const pin = { lat: Math.round(point.lat * 10) / 10, lng: Math.round(point.lng * 10) / 10 };
     pins.set(`${pin.lat},${pin.lng}`, pin);
   }

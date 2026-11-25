@@ -124,6 +124,8 @@ const { class: className } = Astro.props;
         pins.clearLayers();
         let dropped = 0;
         for (const { lat, lng } of points) {
+          // A malformed pin is skipped on its own, so it can't stop the others being drawn
+          if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
           const key = `${lat},${lng}`;
           const icon = pinIcon(seen.has(key) ? undefined : 300 + dropped++ * 120);
           seen.add(key);

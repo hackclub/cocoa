@@ -18,5 +18,7 @@ ENV PORT=4321
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
+# Drop from root to the unprivileged user the base image already provides
+USER node
 EXPOSE 4321
 CMD ["node", "./dist/server/entry.mjs"]

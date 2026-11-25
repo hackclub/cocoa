@@ -1,7 +1,17 @@
 # Cocoa Airtable schema
 
-The tables and fields in Cocoa's Airtable base, **YSWS - Cocoa**. Read this before writing
-anything that reads from or writes to Airtable, and keep it up to date when the base changes.
+Cocoa uses **two** Airtable bases:
+
+- **YSWS - Cocoa** — the main base, documented below. It holds applicants' and organizers'
+  personal details and is for the organizer platform (not built yet, see [PLATFORM.md](PLATFORM.md)).
+  **The website never reads this base.**
+- **The sanitized map base** — a small base whose one `Sanitized` table holds nothing but the
+  public city names, synced from the main base. This is what the website reads for the homepage
+  map, and what `.env` points at (see [The sanitized map base](#the-sanitized-map-base)). It
+  carries no personal data, so a bug on the public server can't leak any.
+
+Read this before writing anything that reads from or writes to Airtable, and keep it up to date
+when either base changes.
 
 Field names are written exactly as they are in Airtable, typos included ("Prefered Name",
 "Medical Infomation"), because the API matches them character for character.
@@ -11,6 +21,10 @@ Field names are written exactly as they are in Airtable, typos included ("Prefer
 This file can fall behind the base. `npm run schema` prints the live schema (tables, fields,
 types, select options, linked tables and formulas) from Airtable's metadata API. It only reads,
 so run it whenever you need to check a field, and update this file if they differ.
+
+`npm run schema` reads whichever base `.env` points at. Since that's the **sanitized map base**,
+it prints only the `Sanitized` table. To check the main **YSWS - Cocoa** base, run it with a
+token and base id scoped to that base (don't put a main-base token in the site's `.env`).
 
 - `npm run schema -- Events Organizers` prints only those tables.
 - `npm run schema -- --json` prints Airtable's full response.
@@ -22,16 +36,32 @@ it. Then wait for a yes before making it or writing code that relies on it.
 
 ## How the site connects
 
-The website only reads the base, for the homepage map. The organizer platform that will use the
-other tables isn't built yet (see [PLATFORM.md](PLATFORM.md)).
+The website reads only the **sanitized map base**, and only for the homepage map. It never
+touches the main YSWS - Cocoa base. The organizer platform that will use the main base's tables
+isn't built yet (see [PLATFORM.md](PLATFORM.md)).
 
 - `src/lib/airtable.ts` is a small, read-only REST client. It spaces requests to stay under
-  Airtable's 5 requests a second, waits 30 seconds after a 429, retries server errors and
-  follows pagination.
-- `src/lib/applications.ts` reads the approved applications' place fields (see
-  [Application](#application)) and keeps them for 60 seconds.
+  Airtable's 5 requests a second, gives up on a request that hangs for 10 seconds, retries server
+  errors, and (for the public map path) fails fast on a 429 rather than blocking 30 seconds.
+- `src/lib/places.ts` reads the `City` field of the sanitized base's `Sanitized` table and keeps
+  the list for 60 seconds, serving the last good list if a refresh fails.
+- `src/lib/geocode.ts` turns each city into coordinates with OpenStreetMap's Nominatim, after
+  checking it looks like a place name, and only the name is sent.
 - Credentials come from `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` (see `.env.example`), declared
   in `astro.config.mjs` so Astro reads them at runtime and never bundles them.
+
+## The sanitized map base
+
+A separate base whose only job is to feed the homepage map without exposing any personal data. An
+Airtable sync copies approved events' city names from the main base's `Application` table into it;
+set up and change the sync in Airtable, not here.
+
+| Table | Field | Type | Notes |
+| --- | --- | --- | --- |
+| Sanitized | City | Single line text | Primary field. One row per approved event, e.g. "Toronto". The only field the base holds |
+
+The site's token needs `data.records:read` on this base (and `schema.bases:read` for
+`npm run schema`). It needs nothing on the main base.
 
 ## Tables
 
@@ -160,18 +190,19 @@ An audit trail of changes.
 ## Application
 
 One row per application to host a Cocoa event. Its primary field is an `ID` formula. It holds
-applicants' personal details (names, birthday, address, phone), so **public features must
-request only the fields they need** (`list(table, { fields })` in `src/lib/airtable.ts`).
+applicants' personal details (names, birthday, address, phone). The website never reads this
+table: the homepage map's city names reach it through the sanitized base instead (see
+[The sanitized map base](#the-sanitized-map-base)). Any future reader of this table must still
+**request only the fields it needs** (`list(table, { fields })` in `src/lib/airtable.ts`).
 Events and Organizers both link to it through an `Application` field.
 
-Only the fields the site uses are listed here; run `npm run schema -- Application` for all
-of them.
+Only the fields behind the map are listed here; run `npm run schema -- Application` (with a
+main-base token) for all of them.
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| Which city or region are you organizing Cocoa in? | Single line text | Free text. The homepage map turns it into a pin for approved applications, rounded to about 10 km (`/api/map-pins.json`, `src/lib/geocode.ts`) |
-| Which country are you running Cocoa in? | Single select | `United States`, `Canada`. Narrows the map's place search |
-| Status | Single select | `Approved`, `Rejected`, `Pending review`, `In review`. The map only shows `Approved` |
+| Which city or region are you organizing Cocoa in? | Single line text | Free text. The approved rows' value is what the sync copies into the sanitized base's `City` field, which the map rounds to a pin about 10 km across (`/api/map-pins.json`, `src/lib/geocode.ts`) |
+| Status | Single select | `Approved`, `Rejected`, `Pending review`, `In review`. Only `Approved` rows sync to the map |
 
 ## YSWS Project Submission
 
