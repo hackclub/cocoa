@@ -31,8 +31,7 @@ Use Node 24 (see `.nvmrc`). Astro needs Node ≥ 22.23.4.
   base through `src/lib/airtable.ts` (read-only) and geocoded by `src/lib/geocode.ts`
 - `src/lib/flags.ts`: switches for unfinished parts (currently empty — the event map has
   launched, so its "Coming soon" switch was removed)
-- There is no organizer platform yet. [PLATFORM.md](PLATFORM.md) explains how to build it,
-  including how to restore the removed prototype from git
+- The organizer platform is not part of this repo. It lives in its own repository
 - `src/components/`: `Card`, `Outline`, `WobblyImage`, `DrawnArrow`, `SiteWindow` (the hand-drawn look), `EventMap` (the
   hero map, with pins from `src/pages/api/map-pins.json.ts`) and `Footer`
 - `src/lib/wobble.ts`: generates the hand-drawn outlines, lines and edges
@@ -50,9 +49,7 @@ Use Node 24 (see `.nvmrc`). Astro needs Node ≥ 22.23.4.
 - Never change the Airtable schema (tables, fields, types, select options) without approval.
   Summarise the change and why it's needed, and wait for a yes before making it or writing code
   that depends on it.
-- Before uploading, storing or deleting images, read [CDN.md](CDN.md) for the Hack Club CDN API.
-- Before any login, session or user-identity work, read [AUTH.md](AUTH.md) for Hack Club Auth
-  (OIDC).
-- Before any work on the organizer platform or admin, read [PLATFORM.md](PLATFORM.md).
+- Don't add organizer-platform code here (sign-in, admin pages, anything that reads the main
+  "YSWS - Cocoa" base). That work belongs in the platform's repository.
 
 @DESIGN.md

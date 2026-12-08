@@ -285,8 +285,3 @@ firefox -headless -no-remote -profile <tmp-dir> -screenshot out.png -window-size
   it. Copy `dist/index.html` to a test page that hides the other sections with CSS. Don't cut
   them out of the HTML: the `Outline` script is inlined next to its first use, in the hero.
 - **Delete test pages from `dist/`** and stop the preview server when you're done.
-
-## The event platform
-
-There's no organizer platform in the repo yet. Its design (a denser version of this look, kept
-apart from the website's styles) is in [PLATFORM.md](PLATFORM.md#design).
