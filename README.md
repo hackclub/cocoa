@@ -13,7 +13,7 @@ npm install
 npm run dev    # Dev server runs at http://localhost:4321
 ```
 
-The site will run fine with no configuration needed, but you'll notice that the map will be empty! This is because the 
+The site will run fine with no configuration needed, but you'll notice that the map will be empty! This is because the repo is missing the Airtable PAT token required to pull the list of events and their locations from the database.
 
 | Command | What it does |
 | --- | --- |
@@ -22,32 +22,42 @@ The site will run fine with no configuration needed, but you'll notice that the 
 
 ## Adding your city's event page
 
-Organizing a Cocoa? Here's how to get a page for it on the site. You don't need to understand the
-rest of the codebase — the template is built to be copied.
+Organizing a Cocoa? Follow the steps below to copy the template and setup your city's event page. Please keep any photos, assets etc, inside your event's folder! We encourage you to add your own spin on the template, or create something new entirely. Regardless, please keep the original Cocoa footer intact - there's some important links on there that we need to keep on every page!
 
 1. **Copy the whole [`src/pages/template/`](src/pages/template/) folder** and rename the copy
    after your city, lowercase, keeping the `index.astro` inside it:
 
-   ```sh
-   cp -r src/pages/template src/pages/toronto
-   ```
-
    That becomes `cocoa.hackclub.com/toronto`. Copy the folder rather than just the file — the
-   imports inside reach up two levels, so an `index.astro` anywhere else won't find them.
+   imports may break if you move the index.astro file outside the folder.
 
 2. **Fill in the `event` block** at the top of your new `index.astro`. Everything you need to
    change is marked `▶ TODO`: your city, the date and times, the venue and its Google Maps link,
-   a one-line welcome, your schedule, and any FAQs specific to your event. You shouldn't need to
-   touch the markup underneath — it's already styled to match the rest of Cocoa.
+   a one-line welcome, your schedule, and any FAQs specific to your event.
 
-3. **Swap the venue photo.** Just above the `event` block is a placeholder import. Drop your own
+   Here's a snippet of some of the many options you can change:
+   ```
+      // ───────────────────────────────────────────────────────────────────────────
+      //  EDIT EVERYTHING BELOW.  This is your event's content; the page reads from it.
+      // ───────────────────────────────────────────────────────────────────────────
+      const event = {
+        // ▶ TODO: your city. Shown in the title, hero and browser tab.
+        city: "[Your City]",
+      
+        // ▶ TODO: the date(s) of your event. Keep the format consistent with the main site.
+        date: "Jan 16th–17th, 2027",
+      
+        // ▶ TODO: the hours on the day, e.g. "10:00 AM – 6:00 PM".
+        time: "[Start time] – [End time]",
+   ```
+
+4. **Swap the venue photo.** Just above the `event` block is a placeholder import. Drop your own
    photo into `src/assets` (4:3, around 1200px wide) and point the import at it. If you don't
    have one yet, there are plenty from past events at
    [photos.hackclub.com](https://photos.hackclub.com).
 
-4. **Have a look.** Run `npm run dev` and open `http://localhost:4321/toronto`.
+5. **Have a look.** Run `npm run dev` and open `http://localhost:4321/toronto`.
 
-5. **Open a pull request.** Someone will review it and get it live.
+6. **Open a pull request.** Someone will review it and get it live.
 
 One thing not to change: the sign-up link is shared across every event page and set once in
 `src/lib/site.ts`, so leave it out of your copy.
