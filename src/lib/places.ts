@@ -11,9 +11,18 @@ const TABLE = "Sanitized";
 const CITY_FIELD = "City";
 const PLACES_CACHE_MS = 60_000;
 
-// A public request, so a 429 fails fast and we serve the cached list rather than block for 30s
-// and keep the base's rate limit from Hack Club's other tools
-const airtable = createAirtable(AIRTABLE_TOKEN, AIRTABLE_BASE_ID, { rateLimitWaitMs: 0 });
+// Both credentials are optional, so the site runs with no `.env` at all: an organizer building
+// their city's page gets the whole site, with an empty map instead of an error. A public request,
+// so a 429 fails fast and we serve the cached list rather than block for 30s and keep the base's
+// rate limit from Hack Club's other tools
+const airtable =
+  AIRTABLE_TOKEN && AIRTABLE_BASE_ID
+    ? createAirtable(AIRTABLE_TOKEN, AIRTABLE_BASE_ID, { rateLimitWaitMs: 0 })
+    : undefined;
+
+if (!airtable && import.meta.env.DEV) {
+  console.info("No AIRTABLE_TOKEN/AIRTABLE_BASE_ID set, so the map has no pins. That's fine for building an event page; see .env.example if you need them.");
+}
 
 // The last list that loaded, served while a refresh is in flight or after one fails, so a blip at
 // Airtable doesn't empty the map. `freshAt` is when it last loaded (or last failed to).
@@ -23,6 +32,8 @@ let inFlight: Promise<string[]> | undefined;
 
 /** Every approved event's city, de-duplicated. Reads only the one `City` text field. */
 export function getEventPlaces(): Promise<string[]> {
+  // No credentials: an empty map, not an error
+  if (!airtable) return Promise.resolve([]);
   if (lastGood && Date.now() - freshAt < PLACES_CACHE_MS) return Promise.resolve(lastGood);
   if (inFlight) return inFlight;
 

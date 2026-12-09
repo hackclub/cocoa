@@ -17,6 +17,10 @@ The homepage map needs `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` in `.env` (copy `
 These point at a **sanitized map base** that holds only public city names, not the main
 "YSWS - Cocoa" base with applicants' details (see [AIRTABLE.md](AIRTABLE.md)).
 
+Both are **optional**: with no `.env` at all the site runs, builds and serves normally, and the
+map simply has no pins. Keep it that way — an organizer clones this repo to add their city's
+page and should never need credentials to do it.
+
 Use Node 24 (see `.nvmrc`). Astro needs Node ≥ 22.23.4.
 
 ## Layout
