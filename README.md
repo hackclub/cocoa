@@ -27,7 +27,7 @@ Organizing a Cocoa? Follow the steps below to copy the template and setup your c
 1. **Copy the whole [`src/pages/template/`](src/pages/template/) folder** and rename the copy
    after your city, lowercase, keeping the `index.astro` inside it:
 
-   That becomes `cocoa.hackclub.com/toronto`. Copy the folder rather than just the file — the
+   That becomes `cocoa.hackclub.com/[your-event]`. Copy the folder rather than just the file — the
    imports may break if you move the index.astro file outside the folder.
 
 2. **Fill in the `event` block** at the top of your new `index.astro`. Everything you need to
@@ -68,10 +68,9 @@ Organizing a Cocoa? Follow the steps below to copy the template and setup your c
    self-contained, and nobody has to guess which images belong to which city. Astro optimises
    them just the same, and two cities can both have a `venue.jpg` without clashing.
 
-4. **Swap the logo, but only if you need to.** Your folder also has a `logo.png`, which is the
-   standard Cocoa logo. Most events should leave it exactly as it is — it's what makes every
-   Cocoa page look like part of the same jam. If your event genuinely has its own version,
-   overwrite `logo.png` the same way you did the photo (transparent PNG, roughly 3:1), and
+4. **Swap the logo.** Your folder also has a `logo.png`, which is the
+   standard Cocoa logo. If your event has its own version,
+   overwrite `logo.png` the same way you did the photo (transparent png), and
    update the logo's alt text in `index.astro` if your version reads differently.
 
 5. **Have a look.** Run `npm run dev` and open `http://localhost:4321/toronto`.
@@ -93,13 +92,11 @@ Curious what you're starting from? The template renders as-is at `/template`.
 - `src/styles/global.css` — design tokens and the daisyUI theme
 
 [DESIGN.md](DESIGN.md) is the design guide: the palette, the type scale, how the hand-drawn
-outlines work and how to keep a new section consistent with the rest. **Read it before changing
-anything visual.**
+outlines work and how to keep a new section consistent with the rest. It was orignally written by AI, for AI, but it's a useful starting point for if you want to build something consistent with the stock Cocoa theme. We encourage you to play around and make your city's page your own though!
 
 ## Contributing
 
-Pull requests are welcome, especially city pages and fixes to the organizer guide. For anything
-that changes how the site looks, read [DESIGN.md](DESIGN.md) first.
+Pull requests are welcome, especially city pages and fixes to the organizer guide.
 
 Questions? Ask in `#cocoa` on the [Hack Club Slack](https://hackclub.com/slack), or email
 [cocoa@hackclub.com](mailto:cocoa@hackclub.com).
@@ -110,5 +107,5 @@ The **source code** in this repo is MIT licensed — see [LICENSE](LICENSE).
 
 The **contents of `src/assets/` are not**. That folder holds photographs of real people at Hack
 Club events and screenshots of personal websites their authors made. Those remain the property of
-their respective owners and aren't covered by the MIT grant above; please don't reuse them. The
+their respective owners and aren't covered by the MIT grant above. The
 Cocoa and Hack Club names and logos aren't covered either.
