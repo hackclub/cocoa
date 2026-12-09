@@ -50,10 +50,29 @@ Organizing a Cocoa? Follow the steps below to copy the template and setup your c
         time: "[Start time] – [End time]",
    ```
 
-4. **Swap the venue photo.** Just above the `event` block is a placeholder import. Drop your own
-   photo into `src/assets` (4:3, around 1200px wide) and point the import at it. If you don't
-   have one yet, there are plenty from past events at
+3. **Swap the venue photo.** Your folder comes with a placeholder `venue.jpg`. Replace it with a
+   photo of your own venue, cropped to 4:3 at around 1200px wide — if you don't have one yet,
+   there are plenty from past events at
    [photos.hackclub.com](https://photos.hackclub.com).
+
+   The simplest way is to just overwrite `venue.jpg` and change nothing else. If you'd rather
+   name it something else, or add more photos, keep them in your folder and import them with a
+   `./` path:
+
+   ```js
+   import venuePhoto from "./venue.jpg";          // the placeholder
+   import venuePhoto from "./lincoln-library.jpg"; // your own, same folder
+   ```
+
+   Keep photos in your own folder rather than `src/assets` — that way your page is
+   self-contained, and nobody has to guess which images belong to which city. Astro optimises
+   them just the same, and two cities can both have a `venue.jpg` without clashing.
+
+4. **Swap the logo, but only if you need to.** Your folder also has a `logo.png`, which is the
+   standard Cocoa logo. Most events should leave it exactly as it is — it's what makes every
+   Cocoa page look like part of the same jam. If your event genuinely has its own version,
+   overwrite `logo.png` the same way you did the photo (transparent PNG, roughly 3:1), and
+   update the logo's alt text in `index.astro` if your version reads differently.
 
 5. **Have a look.** Run `npm run dev` and open `http://localhost:4321/toronto`.
 

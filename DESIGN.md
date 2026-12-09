@@ -25,8 +25,8 @@ New sections usually arrive as a screenshot of a Figma frame. When implementing 
 - **Keep the design's copy word for word**, but list any typos or inconsistencies you spot (for
   example "orgainzing") in your reply so the owner can decide. Fix obvious typos in labels only
   when you say so.
-- **Ask when something is missing** rather than inventing it: photos that aren't in `src/assets`,
-  link URLs, or content the design implies but doesn't give. Placeholders are fine if the owner
+- **Ask when something is missing** rather than inventing it: photos that aren't already in the
+  repo, link URLs, or content the design implies but doesn't give. Placeholders are fine if the owner
   agrees; mark them with a `TODO` comment.
 - **Don't commit** unless asked. The owner commits their own work.
 - Always write **"Hack Club"**, never "Hackclub", "hack club" or "HackClub".
@@ -38,8 +38,10 @@ New sections usually arrive as a screenshot of a Figma frame. When implementing 
   There is no `tailwind.config` file.
 - daisyUI 5 for standard components, themed to Cocoa (see [daisyUI](#daisyui)).
 - Node 24 (pinned in `.nvmrc` and `.node-version`; Astro needs ≥ 22.23.4).
-- Images go in `src/assets` and are rendered with Astro's `<Image>` (or `WobblyImage`, below) so
-  they're optimised.
+- Images are rendered with Astro's `<Image>` (or `WobblyImage`, below) so they're optimised.
+  Images shared across the site live in `src/assets`. An event page keeps its own images in its
+  own folder instead (`src/pages/<city>/logo.png`, `venue.jpg`), imported with a `./` path, so
+  each city page is self-contained. Astro optimises them the same either way.
 
 ## Colour
 

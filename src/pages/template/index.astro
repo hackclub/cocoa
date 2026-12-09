@@ -10,10 +10,6 @@
   │ Keep it one folder deep: the imports below reach up two levels (../../), so a  │
   │ file left at src/pages/toronto.astro won't resolve them.                       │
   │                                                                                │
-  │ You should only need to edit the `event` config block just below. The markup   │
-  │ underneath reads from it and is already styled to match Cocoa, so leave it     │
-  │ alone unless you know what you're changing. Anything you must fill in is       │
-  │ marked ▶ TODO. Read DESIGN.md before any visual change.                        │
   │                                                                                │
   │ This folder itself renders at /template so you can preview the look. Delete it │
   │ from your copy — it's only the starting point.                                 │
@@ -32,12 +28,18 @@ import EventMap from "../../components/EventMap.astro";
 import SignupButton from "../../components/SignupButton.astro";
 import SignupSoonModal from "../../components/SignupSoonModal.astro";
 import { cubic, polyline } from "../../lib/wobble";
-import logo from "../../assets/cocoa_logo_1.png";
+// ▶ TODO (optional): logo.png in this folder is the standard Cocoa logo. Leave it as
+//   it is unless your event has its own version — if it does, overwrite logo.png,
+//   keeping it in your own folder. A transparent PNG, roughly 3:1, looks best.
+//   If your logo reads differently, update its alt text where it's used below.
+import logo from "./logo.png";
 
-// ▶ TODO: replace this placeholder photo with a real one from your event (or from
-//   https://photos.hackclub.com). Crop to 4:3 at ~1200px wide. Drop it in src/assets
-//   and update this import. See DESIGN.md → "The hand-drawn look" for photo sizing.
-import venuePhoto from "../../assets/photo-table-chat.jpg";
+// ▶ TODO: replace venue.jpg in this folder with a real photo of your venue (or one
+//   from https://photos.hackclub.com). Keep it in your own folder alongside this file
+//   — overwrite venue.jpg, or add your own and point the import below at it with a
+//   "./" path. Crop to 4:3 at ~1200px wide. Astro optimises it either way.
+//   See DESIGN.md → "The hand-drawn look" for photo sizing.
+import venuePhoto from "./venue.jpg";
 
 // Past Hack Club events shown lower down — the same three as the main site. These are
 // shared across every city, so leave them as-is.

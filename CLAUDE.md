@@ -23,6 +23,13 @@ Use Node 24 (see `.nvmrc`). Astro needs Node ≥ 22.23.4.
 
 - `src/pages/index.astro`: the whole page, section by section, with its copy in data arrays in
   the frontmatter
+- `src/pages/template/`: the event page template organizers copy for their city. A copy is a
+  whole folder — `src/pages/toronto/index.astro` becomes `/toronto` — and it keeps its own
+  images beside it (`logo.png`, `venue.jpg`), imported with `./` paths. Keep it that way: an
+  event's assets belong in its folder, so a city page is self-contained. Its imports reach up
+  two levels, so the folder can't be flattened into a single `.astro` file
+- `src/pages/docs/[...slug].astro`: the organizer guide, from the Markdown in
+  `src/content/docs/`
 - Every route renders on the server (Node adapter, `output: "server"`) except the homepage,
   which sets `prerender = true`. The only server route is `src/pages/api/map-pins.json.ts`
 - `src/middleware.ts`: closes Astro's on-demand `/_image` endpoint in production (nothing uses it;
@@ -38,7 +45,8 @@ Use Node 24 (see `.nvmrc`). Astro needs Node ≥ 22.23.4.
   hero map, with pins from `src/pages/api/map-pins.json.ts`) and `Footer`
 - `src/lib/wobble.ts`: generates the hand-drawn outlines, lines and edges
 - `src/styles/global.css`: design tokens (`@theme`)
-- `src/assets/`: images, rendered through Astro so they're optimised
+- `src/assets/`: images shared across the site, rendered through Astro so they're optimised. An
+  event page's own images live in that event's folder instead (see above), not here
 
 ## Rules
 
