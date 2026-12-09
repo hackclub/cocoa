@@ -410,6 +410,42 @@
   --page-vw: min(1vw, 19.2px);
 }
 
+/* The painted cloud behind the hero nav, and where its links sit on it. The nav has to line up
+   with art that scales with the page, so the geometry lives here and both sides read it:
+   `SiteBackground` draws the cloud from it, and the hero nav centres its links on it. */
+:root {
+  /* Below lg the nav is stacked across the top, so the cloud is a full-bleed band and the links
+     are already centred on it by the page's own centring */
+  --cloud-width: 100vw;
+  --cloud-outset: 0px;
+
+  /* The art is 1378 x 367 */
+  --cloud-height: calc(var(--cloud-width) * 367 / 1378);
+
+  /* The links sit above the middle of the cloud, where the white is at its widest and the
+     scalloped bottom edge hasn't started to eat into it. Lower than this and they drift towards
+     the scallops; the white above them reads as part of the sky, so dead centre sits too low. */
+  --cloud-nav-y: calc(0.3 * var(--cloud-height));
+
+  /* What the nav shifts down by to land there, measured from the hero's top padding and
+     allowing for half a line of its own text */
+  --cloud-nav-offset: max(0px, calc(var(--cloud-nav-y) - 0.68em - 4vh));
+}
+
+@media (width >= 64rem) {
+  :root {
+    /* Beside the logo, the cloud tucks into the top-right corner as it does in the painted art.
+       Like the rest of the painted background it runs to the edge of the screen rather than
+       stopping at the page box, which would leave a straight cut across the art. */
+    --cloud-width: min(55vw, 1378px);
+
+    /* How far the cloud reaches past the page's content edge: the gutter, plus whatever margin
+       the page leaves beside it once the screen is wider than 1920. The nav cancels this out so
+       its links line up with the cloud instead of the text column. */
+    --cloud-outset: calc(var(--spacing-gutter) + max(0px, (100vw - var(--container-page)) / 2));
+  }
+}
+
 @theme static {
   --font-display: "Cherry Bomb One", system-ui, sans-serif;
   --font-sans: "Fredoka", ui-sans-serif, system-ui, sans-serif;

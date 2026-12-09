@@ -251,9 +251,12 @@ const events = [
           </a>
         </h1>
 
+        {/* The links sit centred on the painted cloud: from lg the list is exactly as wide as
+            the cloud and ends where it does (hence the negative margin, which cancels the
+            page gutter), and it drops to the cloud's middle. See --cloud-* in global.css. */}
         <nav>
           <ul
-            class="flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav"
+            class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)]"
           >
             {
               navLinks.map(({ label, href }) => (

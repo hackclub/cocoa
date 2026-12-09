@@ -59,9 +59,11 @@ const cloud = await Promise.all(
   </picture>
   {/* The cloud covers the nav links wherever they sit: centred and full width while the nav is
       stacked across the top, and tucked into the top-right corner (as in the baked art) from lg
-      up, where the nav moves beside the logo and the logo keeps its open sky. */}
+      up, where the nav moves beside the logo and the logo keeps its open sky. Its size and
+      position come from the --cloud-* variables in global.css, which the hero nav reads too so
+      the links stay centred on it. */}
   <picture
-    class="pointer-events-none absolute top-0 left-1/2 -z-10 w-full -translate-x-1/2 lg:left-auto lg:right-0 lg:w-[min(55%,1378px)] lg:translate-x-0"
+    class="pointer-events-none absolute top-0 left-1/2 -z-10 w-[var(--cloud-width)] -translate-x-1/2 lg:left-auto lg:right-0 lg:translate-x-0"
     aria-hidden="true"
   >
     {cloud.slice(0, -1).map(({ type, src }) => <source type={type} srcset={src} />)}
