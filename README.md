@@ -22,15 +22,37 @@ The site will run fine with no configuration needed, but you'll notice that the 
 
 ## Adding your city's event page
 
-If you're organizing a Cocoa and want a page for it:
+Organizing a Cocoa? Here's how to get a page for it on the site. You don't need to understand the
+rest of the codebase — the template is built to be copied.
 
-1. Copy [`src/pages/template.astro`](src/pages/template.astro) to `src/pages/<your-city>.astro`,
-   lowercase — it becomes `cocoa.hackclub.com/<your-city>`.`
-2. Edit the `event` config block at the top. Everything you need to fill in is marked `▶ TODO`.
-   You shouldn't need to touch the markup below it.
-3. Open a pull request.
+1. **Copy the whole [`src/pages/template/`](src/pages/template/) folder** and rename the copy
+   after your city, lowercase, keeping the `index.astro` inside it:
 
-The template renders at `/template` so you can see what you're starting from.
+   ```sh
+   cp -r src/pages/template src/pages/toronto
+   ```
+
+   That becomes `cocoa.hackclub.com/toronto`. Copy the folder rather than just the file — the
+   imports inside reach up two levels, so an `index.astro` anywhere else won't find them.
+
+2. **Fill in the `event` block** at the top of your new `index.astro`. Everything you need to
+   change is marked `▶ TODO`: your city, the date and times, the venue and its Google Maps link,
+   a one-line welcome, your schedule, and any FAQs specific to your event. You shouldn't need to
+   touch the markup underneath — it's already styled to match the rest of Cocoa.
+
+3. **Swap the venue photo.** Just above the `event` block is a placeholder import. Drop your own
+   photo into `src/assets` (4:3, around 1200px wide) and point the import at it. If you don't
+   have one yet, there are plenty from past events at
+   [photos.hackclub.com](https://photos.hackclub.com).
+
+4. **Have a look.** Run `npm run dev` and open `http://localhost:4321/toronto`.
+
+5. **Open a pull request.** Someone will review it and get it live.
+
+One thing not to change: the sign-up link is shared across every event page and set once in
+`src/lib/site.ts`, so leave it out of your copy.
+
+Curious what you're starting from? The template renders as-is at `/template`.
 
 ## Project layout
 
