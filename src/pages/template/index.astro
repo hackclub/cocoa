@@ -1,46 +1,49 @@
 ---
 /*
-  ┌──────────────────────────────────────────────────────────────────────────┐
-  │  COCOA EVENT PAGE TEMPLATE                                                  │
-  │                                                                            │
-  │  Copy this file to create a page for your city's Cocoa event. Rename it    │
-  │  after your city, lowercase, e.g.  src/pages/toronto.astro  → it becomes   │
-  │  cocoa.hackclub.com/toronto                                                │
-  │                                                                            │
-  │  You should only need to edit the `event` config block just below. The     │
-  │  markup underneath reads from it and is already styled to match Cocoa, so  │
-  │  leave it alone unless you know what you're changing. Anything you must     │
-  │  fill in is marked ▶ TODO. Read DESIGN.md before any visual change.         │
-  │                                                                            │
-  │  This file itself renders at /template so you can preview the look. Delete  │
-  │  it from your copy — it's only the starting point.                          │
-  └──────────────────────────────────────────────────────────────────────────┘
+  ┌────────────────────────────────────────────────────────────────────────────────┐
+  │ COCOA EVENT PAGE TEMPLATE                                                      │
+  │                                                                                │
+  │ Copy this whole folder to make a page for your city's Cocoa event. Rename the  │
+  │ copy after your city, lowercase, keeping index.astro inside it, e.g.           │
+  │ src/pages/toronto/index.astro  →  cocoa.hackclub.com/toronto                   │
+  │                                                                                │
+  │ Keep it one folder deep: the imports below reach up two levels (../../), so a  │
+  │ file left at src/pages/toronto.astro won't resolve them.                       │
+  │                                                                                │
+  │ You should only need to edit the `event` config block just below. The markup   │
+  │ underneath reads from it and is already styled to match Cocoa, so leave it     │
+  │ alone unless you know what you're changing. Anything you must fill in is       │
+  │ marked ▶ TODO. Read DESIGN.md before any visual change.                        │
+  │                                                                                │
+  │ This folder itself renders at /template so you can preview the look. Delete it │
+  │ from your copy — it's only the starting point.                                 │
+  └────────────────────────────────────────────────────────────────────────────────┘
 */
 
 import { Image } from "astro:assets";
-import Layout from "../layouts/Layout.astro";
-import Card from "../components/Card.astro";
-import Outline from "../components/Outline.astro";
-import Footer from "../components/Footer.astro";
-import SiteBackground from "../components/SiteBackground.astro";
-import WobblyImage from "../components/WobblyImage.astro";
-import DrawnArrow from "../components/DrawnArrow.astro";
-import EventMap from "../components/EventMap.astro";
-import SignupButton from "../components/SignupButton.astro";
-import SignupSoonModal from "../components/SignupSoonModal.astro";
-import { cubic, polyline } from "../lib/wobble";
-import logo from "../assets/cocoa_logo_1.png";
+import Layout from "../../layouts/Layout.astro";
+import Card from "../../components/Card.astro";
+import Outline from "../../components/Outline.astro";
+import Footer from "../../components/Footer.astro";
+import SiteBackground from "../../components/SiteBackground.astro";
+import WobblyImage from "../../components/WobblyImage.astro";
+import DrawnArrow from "../../components/DrawnArrow.astro";
+import EventMap from "../../components/EventMap.astro";
+import SignupButton from "../../components/SignupButton.astro";
+import SignupSoonModal from "../../components/SignupSoonModal.astro";
+import { cubic, polyline } from "../../lib/wobble";
+import logo from "../../assets/cocoa_logo_1.png";
 
 // ▶ TODO: replace this placeholder photo with a real one from your event (or from
 //   https://photos.hackclub.com). Crop to 4:3 at ~1200px wide. Drop it in src/assets
 //   and update this import. See DESIGN.md → "The hand-drawn look" for photo sizing.
-import venuePhoto from "../assets/photo-table-chat.jpg";
+import venuePhoto from "../../assets/photo-table-chat.jpg";
 
 // Past Hack Club events shown lower down — the same three as the main site. These are
 // shared across every city, so leave them as-is.
-import scrapyard from "../assets/scrapyard.png";
-import daydream from "../assets/daydream.jpg";
-import campfire from "../assets/campfire.jpg";
+import scrapyard from "../../assets/scrapyard.png";
+import daydream from "../../assets/daydream.jpg";
+import campfire from "../../assets/campfire.jpg";
 
 // Prerendered: a city page is static, so it's built once instead of on every request.
 export const prerender = true;
