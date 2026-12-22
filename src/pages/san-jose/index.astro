@@ -53,9 +53,9 @@ export const prerender = true;
 const event = {
     city: "San Jose",
 
-    date: "Details coming soon",
+    date: "Jan 16, 2027",
 
-    time: "To be announced",
+    time: "8 am - 8 pm",
 
   // The sign-up link is shared across every event page — set once in
   // src/lib/site.ts (signupUrl), not here.
@@ -63,21 +63,31 @@ const event = {
   venue: {
     name: "University of Silicon Valley",
     address: "San Jose, CA",
-    mapsUrl: "",
+    mapsUrl: "https://maps.app.goo.gl/Jubh46Kbrb8qKVHY6",
   },
 
   intro:
     "Come build your first personal website with us in San Jose! No coding experience needed — just bring a laptop and yourself.",
 
   schedule: [
-    { time: "Coming soon", activity: "The full schedule will be posted here." },
+    { time: "8:00 AM", activity: "Check-In" },
+    { time: "8:30 AM", activity: "Opening Ceremony + Icebreakers" },
+    { time: "9:00 AM", activity: "Coding Begins + Web Development Workshop" },
+    { time: "10:00 AM", activity: "Hot Cocoa Bar" },
+    { time: "12:00 PM", activity: "Lunch" },
+    { time: "2:00 PM", activity: "Photo Booth" },
+    { time: "3:00 PM", activity: "Workshop 3: Shipping" },
+    { time: "4:30 PM", activity: "Ship Deadline" },
+    { time: "5:00 PM", activity: "Dinner + Demos" },
+    { time: "6:30 PM", activity: "Closing Ceremony" },
+    { time: "8:00 PM", activity: "Everyone Leaves" },
   ],
 
   faqs: [
     {
       question: "Where exactly is it?",
       answer:
-        'The event is at University of Silicon Valley. The street address and directions will be added here soon.',
+        'Cocoa San Jose will be at University of Silicon Valley. <a href="#details">see the details above</a> for the full address and map link.',
     },
     {
       question: "How much does it cost?",
@@ -325,7 +335,7 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
       <figure class="mx-auto mt-[5vh] flex max-w-2xl flex-col items-center gap-[0.75em] lg:mt-[4cqw] lg:w-[48%] lg:max-w-none" data-reveal>
         <WobblyImage
           src={venuePhoto}
-          alt="The San Jose event venue, with rows of tables, chairs, and bright windows"
+          alt="The San Jose event venue"
           frameWidth={400}
           radius={30}
           strokeWidth={6}
