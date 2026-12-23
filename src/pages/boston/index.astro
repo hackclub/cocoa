@@ -7,6 +7,7 @@
   like a café menu, and the venue card points the way from the Red Line.
 */
 
+import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import Layout from "../../layouts/Layout.astro";
 import Card from "../../components/Card.astro";
@@ -20,9 +21,9 @@ import SignupButton from "../../components/SignupButton.astro";
 import { cubic, polyline, wobblyLine, wobblyOutline } from "../../lib/wobble";
 import logo from "./logo.png";
 import pcbwayLogo from "./pcbway.svg";
-
-// TODO: the template's placeholder photo. Swap in a photo of the NERD Center, or of a past
-// Boston-area Hack Club event, cropped to 4:3 at ~1200px wide.
+import codecraftersLogo from "./codecrafters.svg";
+import displayFont from "./fonts/cherry-bomb-one-latin.woff2?url";
+import bodyFont from "./fonts/fredoka-latin.woff2?url";
 import venuePhoto from "./venue.jpg";
 
 import scrapyard from "../../assets/scrapyard.png";
@@ -54,7 +55,7 @@ const event = {
   },
 
   intro:
-    "Spend a wintry Saturday in Boston building your part of the internet. No prior experience is necessary to attend! Just bring a computer, and we'll bring the cocoa..",
+    "Spend a wintry Saturday in Boston building your part of the internet. No prior experience is necessary to attend! Just bring a computer, and we'll bring the cocoa.",
 
   // TODO: a draft of the day around the 8:30–4:30 hours. Swap in the real plan.
   schedule: [
@@ -77,7 +78,7 @@ const event = {
     {
       time: "10:30 AM",
       title: "Building time!",
-      detail: "Go build your website with the aide of the Cocoa orgs!",
+      detail: "Go build your website with the aid of the Cocoa orgs!",
     },
     { time: "12:00 PM", title: "Lunch", detail: "yummy!" },
     {
@@ -93,9 +94,24 @@ const event = {
     },
   ],
 
+  // A sponsor without a `logo` shows as a gray box with its name. To swap in the real one, put
+  // the file in this folder, import it at the top and set `logo`. `href` makes the tile a link,
+  // and `blurb` is one line of text under it.
   sponsors: [
-    { name: "PCBWay", href: "https://www.pcbway.com", logo: pcbwayLogo },
-  ],
+    { name: "PCBWay", href: "https://www.pcbway.com/", logo: pcbwayLogo },
+    {
+      name: "CodeCrafters",
+      href: "https://codecrafters.io",
+      logo: codecraftersLogo,
+    },
+    // TODO: hidden until Wix sends a logo. Set `logo` (and `href`, if they want a link) and
+    // uncomment.
+    // { name: "Wix" },
+    // TODO: hidden until Paper sends a logo and/or `blurb`, expected before Jan 1. Set them (and
+    // `href`, if they want a link) and uncomment.
+    // TODO: all attendees get free Paper Pro access. Say how to redeem it once Paper tells us.
+    // { name: "Paper" },
+  ] as { name: string; href?: string; logo?: ImageMetadata; blurb?: string }[],
 
   faqs: [
     {
@@ -209,6 +225,8 @@ const dashedRule = (
   }).join(" ");
 const addressRule = dashedRule(9, 6, 1.8, 1000);
 const menuLeader = dashedRule(1.5, 5.5, 2.4, 2000);
+// Each rule repeats down the page and is long (18-31 kB), so it's drawn once, at the top of the
+// page, and every line points to it with <use>.
 
 // The MBTA-style "T" roundel's wobbly ring. It's tiny on the page, so it's drawn 100 units wide
 // and scaled down; drawn at its real size, the wobble would swamp it.
@@ -228,7 +246,29 @@ const roundel = wobblyOutline({
   title={`Cocoa ${event.city}`}
   description={`Build your first personal website at Cocoa ${event.city}: ${event.weekday}, ${event.date}, at the Microsoft NERD Center in Cambridge.`}
 >
+  {/* The page's fonts, hosted here so the first paint doesn't wait on Google Fonts (the
+      @font-face rules are at the bottom of this file) */}
+  <Fragment slot="fonts">
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+  </Fragment>
+
+  <a
+    href="#content"
+    class="btn btn-primary fixed top-4 left-4 z-2000 font-semibold not-focus:sr-only"
+  >
+    Skip to content
+  </a>
+
+  <svg class="absolute size-0" aria-hidden="true">
+    <defs>
+      <path id="address-rule" d={addressRule} />
+      <path id="menu-leader" d={menuLeader} />
+    </defs>
+  </svg>
+
   <SiteBackground>
+    <main>
     {/* ───────────────────────── HERO ───────────────────────── */}
     <div class="mx-auto flex min-h-svh max-w-page flex-col gap-[6vh] px-gutter py-[4vh]">
       <header class="flex flex-col-reverse items-center gap-[3vh] lg:flex-row lg:items-start lg:justify-between">
@@ -236,7 +276,9 @@ const roundel = wobblyOutline({
           <a href="https://cocoa.hackclub.com">
             <Image
               src={logo}
-              alt="Hack Club Cocoa"
+              alt="Hack Club Cocoa Boston"
+              widths={[400, 800, 1200]}
+              sizes="(min-width: 1024px) min(31vw, 63vh, 595px), min(80vw, 384px)"
               loading="eager"
               fetchpriority="high"
               class="h-auto w-full"
@@ -244,7 +286,7 @@ const roundel = wobblyOutline({
           </a>
         </h1>
 
-        <nav>
+        <nav aria-label="On this page">
           <ul class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)]">
             {navLinks.map(({ label, href }) => (
               <li>
@@ -260,7 +302,11 @@ const roundel = wobblyOutline({
         </nav>
       </header>
 
-      <main class="flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left">
+      <div
+        id="content"
+        tabindex="-1"
+        class="outline-none flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left"
+      >
         <section class="flex flex-col items-center gap-[4vh] lg:items-start">
           <h2 class="max-w-[20ch] font-display text-hero leading-tight text-balance">
             Build your first personal website in {event.city}!
@@ -439,7 +485,7 @@ const roundel = wobblyOutline({
                       class="mt-[0.15em] block h-[0.4em] w-full text-chocolate-700/35"
                       aria-hidden="true"
                     >
-                      <path d={addressRule} fill="currentColor" />
+                      <use href="#address-rule" fill="currentColor" />
                     </svg>
                   </li>
                 ))}
@@ -447,7 +493,7 @@ const roundel = wobblyOutline({
             </div>
           </div>
         </article>
-      </main>
+      </div>
     </div>
 
     {/* ───────────────────────── ABOUT ───────────────────────── */}
@@ -479,8 +525,9 @@ const roundel = wobblyOutline({
 
         <WobblyImage
           src={venuePhoto}
-          alt="Two teens leaning over a laptop together at a busy table of snacks and drinks, with more people working in the bright room behind them"
+          alt="A bright, open lobby with angular wooden seating nooks by the windows and people chatting at a coffee bar striped in bright colours"
           frameWidth={400}
+          fileWidth={1200}
           radius={30}
           strokeWidth={6}
           seed={920}
@@ -496,6 +543,7 @@ const roundel = wobblyOutline({
       id="details"
       class="@container mx-auto max-w-page px-gutter py-[6vh]"
     >
+      <h2 class="sr-only">Details</h2>
       <div class="mx-auto grid max-w-2xl grid-cols-1 items-center gap-[4vh] lg:max-w-none lg:w-[88%] lg:grid-cols-[1fr_minmax(0,0.85fr)] lg:gap-[5cqw]">
         <div class="flex flex-col gap-[4vh] lg:gap-[2.5cqw]">
           <Card data-reveal>
@@ -505,7 +553,7 @@ const roundel = wobblyOutline({
             <p class="text-card-body leading-snug">
               {event.weekday}, {event.date}
             </p>
-            <p class="mt-[0.2em] text-card-body leading-snug text-white/85">
+            <p class="mt-[0.2em] text-card-body leading-snug text-white">
               {event.time}
             </p>
           </Card>
@@ -515,11 +563,11 @@ const roundel = wobblyOutline({
               Where
             </h3>
             <p class="text-card-body leading-snug">{event.venue.name}</p>
-            <p class="mt-[0.2em] text-card-body leading-snug text-white/85">
+            <p class="mt-[0.2em] text-card-body leading-snug text-white">
               {event.venue.address}
             </p>
             {/* An MBTA-style "T" roundel and a Red Line pill: how most people will get there */}
-            <p class="mt-[0.7em] flex flex-wrap items-center gap-[0.45em] text-card-body leading-snug text-white/85">
+            <p class="mt-[0.7em] flex flex-wrap items-center gap-[0.45em] text-card-body leading-snug text-white">
               <span
                 class="relative isolate grid size-[1.5em] shrink-0 place-items-center text-[0.85em] font-bold text-chocolate-700"
                 aria-hidden="true"
@@ -582,7 +630,7 @@ const roundel = wobblyOutline({
         <h2 class="font-display text-card-heading leading-tight">
           The plan for the day
         </h2>
-        <p class="mt-[0.3em] text-card-body leading-snug text-white/85">
+        <p class="mt-[0.3em] text-card-body leading-snug text-white">
           Served {event.weekday}, {event.date}
         </p>
       </Card>
@@ -611,11 +659,11 @@ const roundel = wobblyOutline({
                   class="h-[0.35em] min-w-[1em] flex-1 text-white/55"
                   aria-hidden="true"
                 >
-                  <path d={menuLeader} fill="currentColor" />
+                  <use href="#menu-leader" fill="currentColor" />
                 </svg>
                 <span class="font-display whitespace-nowrap">{time}</span>
               </p>
-              <p class="leading-snug text-white/80">{detail}</p>
+              <p class="leading-snug">{detail}</p>
             </li>
           ))}
         </ol>
@@ -624,7 +672,7 @@ const roundel = wobblyOutline({
 
     {/* ───────────────────────── SPONSORS ─────────────────────────
         Each logo on a white tile (logos are made for light backgrounds), linking to the
-        sponsor's site. */}
+        sponsor's site. Sponsors whose logo hasn't arrived get a gray tile with their name. */}
     <section
       id="sponsors"
       class="@container mx-auto max-w-page px-gutter py-[6vh]"
@@ -638,30 +686,44 @@ const roundel = wobblyOutline({
             ? "Thanks to our sponsor!"
             : "Thanks to our sponsors!"}
         </h2>
-        <ul class="flex flex-wrap justify-center gap-[1.2em]">
-          {event.sponsors.map(({ name, href, logo: sponsorLogo }) => (
-            <li class="w-[clamp(12rem,22cqw,22rem)]">
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener"
-                class="block rounded-[clamp(0.75rem,1.2cqw,1.5rem)] transition-[rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-300"
-              >
-                <span class="relative isolate grid aspect-[5/2] w-full place-items-center px-[1.4em] py-[1em]">
-                  <Outline
-                    fill="fill-white"
-                    class="[rx:clamp(0.75rem,1.2cqw,1.5rem)] [stroke-width:clamp(4px,0.4cqw,7px)]"
-                  />
-                  <Image
-                    src={sponsorLogo}
-                    alt={name}
-                    width={480}
-                    class="size-full object-contain"
-                  />
-                </span>
-              </a>
-            </li>
-          ))}
+        <ul class="mx-auto grid max-w-xs grid-cols-1 gap-[1.2em] sm:max-w-none sm:grid-cols-2">
+          {event.sponsors.map(({ name, href, logo: sponsorLogo, blurb }) => {
+            const Tile = href ? "a" : "div";
+            return (
+              <li>
+                <Tile
+                  {...(href && { href, target: "_blank", rel: "noopener" })}
+                  class:list={[
+                    "block rounded-[clamp(0.75rem,1.2cqw,1.5rem)]",
+                    href &&
+                      "transition-[rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-300",
+                  ]}
+                >
+                  <span class="relative isolate grid aspect-[5/2] min-h-0 w-full grid-rows-[minmax(0,1fr)] place-items-center px-[1.4em] py-[1em]">
+                    <Outline
+                      fill={sponsorLogo ? "fill-white" : "fill-gray-300"}
+                      class="[rx:clamp(0.75rem,1.2cqw,1.5rem)] [stroke-width:clamp(4px,0.4cqw,7px)]"
+                    />
+                    {sponsorLogo ? (
+                      <Image
+                        src={sponsorLogo}
+                        alt={name}
+                        width={480}
+                        class="size-full object-contain"
+                      />
+                    ) : (
+                      <span class="text-card-body font-semibold text-chocolate-700">
+                        {name}
+                      </span>
+                    )}
+                  </span>
+                </Tile>
+                {blurb && (
+                  <p class="mt-[0.5em] text-card-body leading-snug">{blurb}</p>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </Card>
     </section>
@@ -704,6 +766,7 @@ const roundel = wobblyOutline({
                   src={photo}
                   alt={alt}
                   frameWidth={374}
+                  fileWidth={800}
                   radius={30}
                   strokeWidth={6}
                   seed={945 + i}
@@ -780,6 +843,7 @@ const roundel = wobblyOutline({
         />
       </Card>
     </section>
+    </main>
   </SiteBackground>
 
   <script>
@@ -825,8 +889,21 @@ const roundel = wobblyOutline({
   <Footer />
 </Layout>
 
-{/* Only this page: nav links glide to their section instead of jumping */}
+{/* Only this page: its fonts, and nav links glide to their section instead of jumping */}
 <style is:global>
+  /* Latin only, like the page */
+  @font-face {
+    font-family: "Cherry Bomb One";
+    src: url("./fonts/cherry-bomb-one-latin.woff2") format("woff2");
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Fredoka";
+    font-weight: 300 700;
+    src: url("./fonts/fredoka-latin.woff2") format("woff2");
+    font-display: swap;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;

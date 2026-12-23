@@ -15,16 +15,38 @@ const { title = "Hack Club Cocoa", description } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     {/* Warm up the map's tile host so it connects early (tiles are plain <img>, so no crossorigin) */}
     <link rel="preconnect" href="https://tile.openstreetmap.org" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Fredoka:wght@300..700&display=swap"
-      rel="stylesheet"
-    />
+    {/* A page that hosts its own copies of the fonts puts them in this slot instead */}
+    <slot name="fonts">
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+      <link
+        href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Fredoka:wght@300..700&display=swap"
+        rel="stylesheet"
+      />
+    </slot>
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {/*
+      Privacy-friendly analytics by Plausible: no cookies, no personal data, so there's no
+      consent banner to show. `is:inline` keeps both tags exactly as Plausible gives them,
+      out of Astro's bundle.
+    */}
+    <script is:inline async src="https://plausible.io/js/pa-mRKYjhQoBOQvjiBELVB0N.js"></script>
+    <script is:inline>
+      window.plausible =
+        window.plausible ||
+        function () {
+          (plausible.q = plausible.q || []).push(arguments);
+        };
+      plausible.init =
+        plausible.init ||
+        function (i) {
+          plausible.o = i || {};
+        };
+      plausible.init();
+    </script>
     {/*
       Turns on the scroll-in motion before the first paint, so nothing flashes before hiding.
       If the script below never runs, it's turned off again so nothing stays hidden.
