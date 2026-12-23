@@ -26,6 +26,25 @@ const { title = "Hack Club Cocoa", description } = Astro.props;
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {/*
+      Privacy-friendly analytics by Plausible: no cookies, no personal data, so there's no
+      consent banner to show. `is:inline` keeps both tags exactly as Plausible gives them,
+      out of Astro's bundle.
+    */}
+    <script is:inline async src="https://plausible.io/js/pa-mRKYjhQoBOQvjiBELVB0N.js"></script>
+    <script is:inline>
+      window.plausible =
+        window.plausible ||
+        function () {
+          (plausible.q = plausible.q || []).push(arguments);
+        };
+      plausible.init =
+        plausible.init ||
+        function (i) {
+          plausible.o = i || {};
+        };
+      plausible.init();
+    </script>
+    {/*
       Turns on the scroll-in motion before the first paint, so nothing flashes before hiding.
       If the script below never runs, it's turned off again so nothing stays hidden.
     */}
