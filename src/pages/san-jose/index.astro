@@ -32,6 +32,7 @@ import logo from "./logo.png";
 import usvLogo from "./usv.png";
 import pcbwayLogo from "./pcbway.webp";
 import haloHaloLogo from "./halohalomemories.png";
+import classdojoLogo from "./classdojo.png";
 
 // San Jose event photos
 import cfsjPhoto from "./cfsj.jpg";
@@ -93,7 +94,7 @@ const event = {
     },
     {
       question: "What should I bring?",
-      answer: "A laptop, its charger, and yourself. We'll handle the rest.",
+      answer: "A laptop, its charger, and yourself. We'll handle the rest!",
     },
     {
       question: "I have another question!",
@@ -152,6 +153,7 @@ const eventPhotos = [
   {
     photo: groupPhoto,
     alt: "Group photo of Haven San Jose attendees and organizers",
+    aspectRatio: 1.55,
   },
 ];
 
@@ -173,6 +175,11 @@ const sponsors = [
     name: "Halo Halo Memories",
     href: "https://www.instagram.com/halohalomemories/",
     logo: haloHaloLogo,
+  },
+  {
+    name: "ClassDojo",
+    href: "https://www.classdojo.com/",
+    logo: classdojoLogo,
   },
 ];
 
@@ -361,7 +368,7 @@ const mapArrow = [
 
       <ul class="mx-auto mt-[5vh] grid max-w-2xl grid-cols-1 gap-[4vh] md:max-w-none md:grid-cols-3 md:gap-[3cqw] lg:mt-[4cqw] lg:w-[88%]">
         {
-          eventPhotos.map(({ photo, alt }, index) => (
+          eventPhotos.map(({ photo, alt, aspectRatio }, index) => (
             <li data-reveal>
               <WobblyImage
                 src={photo}
@@ -370,6 +377,7 @@ const mapArrow = [
                 radius={30}
                 strokeWidth={6}
                 seed={850 + index}
+                aspectRatio={aspectRatio}
                 class="w-full"
               />
             </li>
@@ -407,9 +415,9 @@ const mapArrow = [
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="group flex flex-col items-center gap-[0.5em] font-semibold text-white transition-[translate,rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+                  class="group flex w-full flex-col items-center gap-[0.5em] font-semibold text-white transition-[translate,rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
                 >
-                  <span class="relative isolate grid aspect-[3/2] w-full place-items-center p-[1em]">
+                  <span class="relative isolate grid aspect-square w-full place-items-center p-[1em]">
                     <Outline
                       fill="fill-white"
                       class="[rx:clamp(0.75rem,1.2cqw,1.5rem)] [stroke-width:clamp(4px,0.4cqw,7px)]"
@@ -476,7 +484,7 @@ const mapArrow = [
           </h3>
 
           <p class="text-card-body leading-snug">
-            Free! Food, snacks and good vibes included.
+            Completely free! Food, snacks, drinks and merch included.
           </p>
         </Card>
 
