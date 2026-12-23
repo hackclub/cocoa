@@ -7,6 +7,7 @@
   like a café menu, and the venue card points the way from the Red Line.
 */
 
+import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import Layout from "../../layouts/Layout.astro";
 import Card from "../../components/Card.astro";
@@ -20,6 +21,7 @@ import SignupButton from "../../components/SignupButton.astro";
 import { cubic, polyline, wobblyLine, wobblyOutline } from "../../lib/wobble";
 import logo from "./logo.png";
 import pcbwayLogo from "./pcbway.svg";
+import codecraftersLogo from "./codecrafters.svg";
 
 // TODO: the template's placeholder photo. Swap in a photo of the NERD Center, or of a past
 // Boston-area Hack Club event, cropped to 4:3 at ~1200px wide.
@@ -54,7 +56,7 @@ const event = {
   },
 
   intro:
-    "Spend a wintry Saturday in Boston building your part of the internet. No prior experience is necessary to attend! Just bring a computer, and we'll bring the cocoa..",
+    "Spend a wintry Saturday in Boston building your part of the internet. No prior experience is necessary to attend! Just bring a computer, and we'll bring the cocoa.",
 
   // TODO: a draft of the day around the 8:30–4:30 hours. Swap in the real plan.
   schedule: [
@@ -77,7 +79,7 @@ const event = {
     {
       time: "10:30 AM",
       title: "Building time!",
-      detail: "Go build your website with the aide of the Cocoa orgs!",
+      detail: "Go build your website with the aid of the Cocoa orgs!",
     },
     { time: "12:00 PM", title: "Lunch", detail: "yummy!" },
     {
@@ -93,9 +95,23 @@ const event = {
     },
   ],
 
+  // A sponsor without a `logo` shows as a gray box with its name. To swap in the real one, put
+  // the file in this folder, import it at the top and set `logo`. `href` makes the tile a link,
+  // and `blurb` is one line of text under it.
   sponsors: [
-    { name: "PCBWay", href: "https://www.pcbway.com", logo: pcbwayLogo },
-  ],
+    { name: "PCBWay", href: "https://www.pcbway.com/", logo: pcbwayLogo },
+    {
+      name: "CodeCrafters",
+      href: "https://codecrafters.io",
+      logo: codecraftersLogo,
+    },
+    // TODO: placeholder. Add Wix's logo once they send it (and an `href`, if they want a link).
+    { name: "Wix" },
+    // TODO: placeholder. Add Paper's logo and/or `blurb`, expected before Jan 1 (and an `href`,
+    // if they want a link).
+    // TODO: all attendees get free Paper Pro access. Say how to redeem it once Paper tells us.
+    { name: "Paper" },
+  ] as { name: string; href?: string; logo?: ImageMetadata; blurb?: string }[],
 
   faqs: [
     {
@@ -624,7 +640,7 @@ const roundel = wobblyOutline({
 
     {/* ───────────────────────── SPONSORS ─────────────────────────
         Each logo on a white tile (logos are made for light backgrounds), linking to the
-        sponsor's site. */}
+        sponsor's site. Sponsors whose logo hasn't arrived get a gray tile with their name. */}
     <section
       id="sponsors"
       class="@container mx-auto max-w-page px-gutter py-[6vh]"
@@ -638,30 +654,44 @@ const roundel = wobblyOutline({
             ? "Thanks to our sponsor!"
             : "Thanks to our sponsors!"}
         </h2>
-        <ul class="flex flex-wrap justify-center gap-[1.2em]">
-          {event.sponsors.map(({ name, href, logo: sponsorLogo }) => (
-            <li class="w-[clamp(12rem,22cqw,22rem)]">
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener"
-                class="block rounded-[clamp(0.75rem,1.2cqw,1.5rem)] transition-[rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-300"
-              >
-                <span class="relative isolate grid aspect-[5/2] w-full place-items-center px-[1.4em] py-[1em]">
-                  <Outline
-                    fill="fill-white"
-                    class="[rx:clamp(0.75rem,1.2cqw,1.5rem)] [stroke-width:clamp(4px,0.4cqw,7px)]"
-                  />
-                  <Image
-                    src={sponsorLogo}
-                    alt={name}
-                    width={480}
-                    class="size-full object-contain"
-                  />
-                </span>
-              </a>
-            </li>
-          ))}
+        <ul class="mx-auto grid max-w-xs grid-cols-1 gap-[1.2em] sm:max-w-none sm:grid-cols-2">
+          {event.sponsors.map(({ name, href, logo: sponsorLogo, blurb }) => {
+            const Tile = href ? "a" : "div";
+            return (
+              <li>
+                <Tile
+                  {...(href && { href, target: "_blank", rel: "noopener" })}
+                  class:list={[
+                    "block rounded-[clamp(0.75rem,1.2cqw,1.5rem)]",
+                    href &&
+                      "transition-[rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-300",
+                  ]}
+                >
+                  <span class="relative isolate grid aspect-[5/2] min-h-0 w-full grid-rows-[minmax(0,1fr)] place-items-center px-[1.4em] py-[1em]">
+                    <Outline
+                      fill={sponsorLogo ? "fill-white" : "fill-gray-300"}
+                      class="[rx:clamp(0.75rem,1.2cqw,1.5rem)] [stroke-width:clamp(4px,0.4cqw,7px)]"
+                    />
+                    {sponsorLogo ? (
+                      <Image
+                        src={sponsorLogo}
+                        alt={name}
+                        width={480}
+                        class="size-full object-contain"
+                      />
+                    ) : (
+                      <span class="text-card-body font-semibold text-chocolate-700">
+                        {name}
+                      </span>
+                    )}
+                  </span>
+                </Tile>
+                {blurb && (
+                  <p class="mt-[0.5em] text-card-body leading-snug">{blurb}</p>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </Card>
     </section>
