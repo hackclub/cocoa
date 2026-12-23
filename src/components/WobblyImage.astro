@@ -17,6 +17,9 @@ interface Props {
    * near-straight line
    */
   frameWidth?: number;
+  /** The downloaded file's width in pixels, about twice its largest size on the page. The
+   *  original's width unless set */
+  fileWidth?: number;
   class?: string;
   /** Marks the photo to scroll in (see the reveal styles in global.css) */
   "data-reveal"?: boolean;
@@ -29,6 +32,7 @@ const {
   strokeWidth,
   seed,
   frameWidth = src.width,
+  fileWidth = src.width,
   class: className,
   "data-reveal": reveal,
 } = Astro.props;
@@ -37,7 +41,7 @@ const width = frameWidth;
 const height = Math.round((src.height * frameWidth) / src.width);
 
 // Drawn inside an SVG, so it needs the optimised file's URL directly
-const image = await getImage({ src, format: "webp" });
+const image = await getImage({ src, width: Math.min(fileWidth, src.width), format: "webp" });
 const outline = wobblyOutline({ width, height, radius, strokeWidth, seed });
 const clipId = `wobbly-image-${seed}`;
 ---
