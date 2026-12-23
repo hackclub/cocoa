@@ -1,0 +1,39 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title="Cocoa Waretown">
+    <link rel="icon" type="image/png" href="./logo.png" />
+  </head>
+  <body>
+    <!-- 2. Pass the variable WITHOUT quotes -->
+    <iframe 
+      src="https://cocoawaretown.xyz"
+      title="Cocoa Waretown"
+      allowfullscreen
+    ></iframe>
+  </body>
+</html>
+
+<style>
+  /* Remove default browser spacing and scrollbars */
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Stretch the iframe to fill the entire viewport */
+  iframe {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100dvh; /* Uses dynamic viewport height so mobile browser bars don't cut it off */
+    border: none;
+  }
+</style>
