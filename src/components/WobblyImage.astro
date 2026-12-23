@@ -20,6 +20,7 @@ interface Props {
   /** The downloaded file's width in pixels, about twice its largest size on the page. The
    *  original's width unless set */
   fileWidth?: number;
+  aspectRatio?: number;
   class?: string;
   /** Marks the photo to scroll in (see the reveal styles in global.css) */
   "data-reveal"?: boolean;
@@ -33,12 +34,15 @@ const {
   seed,
   frameWidth = src.width,
   fileWidth = src.width,
+  aspectRatio,
   class: className,
   "data-reveal": reveal,
 } = Astro.props;
 
 const width = frameWidth;
-const height = Math.round((src.height * frameWidth) / src.width);
+const height = aspectRatio
+  ? Math.round(frameWidth / aspectRatio)
+  : Math.round((src.height * frameWidth) / src.width);
 
 // Drawn inside an SVG, so it needs the optimised file's URL directly
 const image = await getImage({ src, width: Math.min(fileWidth, src.width), format: "webp" });
