@@ -21,6 +21,7 @@ interface Props {
    *  original's width unless set */
   fileWidth?: number;
   aspectRatio?: number;
+  fit?: "cover" | "contain";
   class?: string;
   /** Marks the photo to scroll in (see the reveal styles in global.css) */
   "data-reveal"?: boolean;
@@ -35,6 +36,7 @@ const {
   frameWidth = src.width,
   fileWidth = src.width,
   aspectRatio,
+  fit = "cover",
   class: className,
   "data-reveal": reveal,
 } = Astro.props;
@@ -66,7 +68,7 @@ const clipId = `wobbly-image-${seed}`;
     href={image.src}
     width="100%"
     height="100%"
-    preserveAspectRatio="xMidYMid slice"
+    preserveAspectRatio={fit === "contain" ? "xMidYMid meet" : "xMidYMid slice"}
     clip-path={`url(#${clipId})`}
   ></image>
 </svg>

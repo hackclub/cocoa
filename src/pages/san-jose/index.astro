@@ -33,6 +33,8 @@ import usvLogo from "./usv.png";
 import pcbwayLogo from "./pcbway.webp";
 import haloHaloLogo from "./halohalomemories.png";
 import classdojoLogo from "./classdojo.png";
+import n8nLogo from "./n8n.png";
+import dailyLogo from "./daily.png";
 
 // San Jose event photos
 import cfsjPhoto from "./cfsj.jpg";
@@ -40,6 +42,7 @@ import venuePhoto from "./venue.jpg";
 import workshopPhoto from "./IMG_0829.JPG";
 import podiumPhoto from "./IMG_1015.JPG";
 import groupPhoto from "./IMG_1060.JPG";
+import havenPhoto from "./havensj.JPG";
 
 // Past Hack Club events — shared across every city.
 import scrapyard from "../../assets/scrapyard.png";
@@ -102,12 +105,12 @@ const event = {
     },
     {
       question: "My parents are worried...",
-      answer: 'Check out our <a href="https://docs.google.com/document/d/1aOqfLz1AFf7Pib8E171LtqmwHx1OG6onPWzLZttGVlA/view?usp=sharing" target="_blank" rel="noopener">parents guide</a> for more information and reassurance!',
+      answer: 'Check out our <a href="https://docs.google.com/document/d/1aOqfLz1AFf7Pib8E171LtqmwHx1OG6onPWzLZttGVlA/view?usp=sharing" target="_blank" rel="noopener">parents guide</a> for more information and reassurance! If they don’t find what they’re looking for or want to speak with an adult, email <a href="mailto:cocoa@hackclub.com">cocoa@hackclub.com</a>.',
     },
     {
       question: "I have another question!",
       answer:
-        'Ask in #cocoa on the <a href="https://hackclub.com/slack">Hack Club Slack</a>. More answers are on the <a href="https://cocoa.hackclub.com/#faq">main Cocoa FAQ</a>.',
+        'Check the <a href="https://cocoa.hackclub.com/#faq">main Cocoa FAQ</a> for more answers, or ask in <a href="https://hackclub.com/slack">#cocoa on the Hack Club Slack</a>.',
     },
   ],
 };
@@ -134,7 +137,7 @@ const pastEvents = [
   {
     name: "Daydream",
     href: "https://daydream.hackclub.com",
-    text: "Student led game jams in 200 cities globally, from London to NYC to Sydney!",
+    text: "Student led game jams in 100+ cities globally, from London to NYC to Sydney!",
     photo: daydream,
     alt: "A big group of grinning teens squeezed into a selfie, throwing peace signs, at Daydream Columbus",
   },
@@ -144,6 +147,13 @@ const pastEvents = [
     text: "Our largest game yet! 10k teens, 1 weekend, making games at the same time!",
     photo: campfire,
     alt: "Teens holding up their new tote bags around a busy table of laptops at Campfire Belgrade",
+  },
+  {
+    name: "Haven",
+    href: "https://haven.hackclub.com/",
+    text: "Our latest game jam! Across 200+ cities, 6k teens make their own games",
+    photo: havenPhoto,
+    alt: "Teens working on their games at Haven San Jose",
   },
 ];
 
@@ -188,6 +198,16 @@ const sponsors = [
     name: "ClassDojo",
     href: "https://www.classdojo.com/",
     logo: classdojoLogo,
+  },
+  {
+    name: "n8n",
+    href: "https://n8n.io/",
+    logo: n8nLogo,
+  },
+  {
+    name: "Daily",
+    href: "https://docs.daily.co/",
+    logo: dailyLogo,
   },
 ];
 
@@ -329,9 +349,9 @@ const mapArrow = [
             </h2>
 
             <p class="text-card-body leading-snug">
-              Cocoa is a free, beginner-friendly website jam by Hack Club. In one cosy day you'll build
-              and publish your very own personal website — your customisable corner of the internet —
-              with workshops, mentors, snacks and new friends.
+              Cocoa is a free, beginner-friendly website jam by Hack Club. In one cozy day you'll build
+              and publish a personal website — your very own, customizable corner of the internet —
+              with workshops, mentors, snacks, swag, and new friends.
             </p>
           </Card>
 
@@ -556,9 +576,7 @@ const mapArrow = [
 
     </section>
 
-    {/* ───────────────────────── PAST EVENTS ─────────────────────────
-        The same three past events as the main Cocoa site, in the same card layout.
-    */}
+    {/* ───────────────────────── PAST EVENTS ───────────────────────── */}
 
     <section id="past-events" class="@container mx-auto max-w-page px-gutter py-[6vh]">
 
@@ -582,7 +600,7 @@ const mapArrow = [
 
       </div>
 
-      <ul class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[4vh] md:max-w-none md:grid-cols-3 md:gap-[3.5cqw] lg:mt-[4cqw] lg:w-[88%]">
+      <ul class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[4vh] md:max-w-none md:grid-cols-2 md:gap-[3.5cqw] lg:mt-[4cqw] lg:w-[88%]">
         {
           pastEvents.map(({ name, href, text, photo, alt }, i) => (
             <li data-reveal>

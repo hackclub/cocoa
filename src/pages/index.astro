@@ -21,8 +21,8 @@ import photoBuildingGroup from "../assets/photo-building-group.jpg";
 // TODO: photos.hackclub.com has no public Scrapyard photos yet, so this one is the original
 import scrapyard from "../assets/scrapyard.png";
 import daydream from "../assets/daydream.jpg";
-import campfire from "../assets/campfire.jpg";
-import haven from "../assets/haven.jpg";
+import campfire from "./san-jose/campfiresj.JPG";
+import haven from "./san-jose/havensj.JPG";
 import SiteWindow from "../components/SiteWindow.astro";
 // Personal websites by Hack Clubbers, screenshotted and centred at 16:10
 import orpheusSticker from "../assets/new_assets/orpheus-sticker.png";
@@ -236,14 +236,14 @@ const events = [
     href: "https://campfire.hackclub.com",
     text: "Our largest game yet! 10k teens, 1 weekend, making games at the same time!",
     photo: campfire,
-    alt: "Teens holding up their new tote bags around a busy table of laptops at Campfire Belgrade",
+    alt: "Teens working on laptops around rows of tables at Campfire San Jose",
   },
   {
     name: "Haven",
     href: "https://haven.hackclub.com",
     text: "Global game jam with over 200 cities, with thousands of teens making games!",
     photo: haven,
-    alt: "A crowded room of teens coding on laptops around tables of snacks and water bottles",
+    alt: "Teens coding on laptops around tables at Haven San Jose",
   },
 ];
 ---
@@ -533,10 +533,12 @@ const events = [
                     src={photo}
                     alt={alt}
                     frameWidth={374}
+                    aspectRatio={374 / 238}
+                    fit={name === "Campfire" ? "contain" : "cover"}
                     radius={30}
                     strokeWidth={6}
                     seed={500 + i}
-                    class="w-[85%]"
+                    class="mx-auto w-full"
                   />
                   <p class="leading-snug">{text}</p>
                 </Card>
