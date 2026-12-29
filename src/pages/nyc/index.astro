@@ -66,19 +66,19 @@ const event = {
   day: "2027-01-17",
 
   // ▶ TODO: the hours on the day, e.g. "10:00 AM – 6:00 PM".
-  time: "9:30 AM - 7:00 PM",
+  time: "9:00 AM - 6:00 PM",
 
   // The sign-up link is shared across every event page — set once in
   // src/lib/site.ts (signupUrl), not here.
 
   // ▶ TODO: the venue. Leave `mapsUrl` as a Google Maps link so "Get directions" works.
   venue: {
-    name: "[Venue name]",
-    address: "[Street address, City, Region]",
-    mapsUrl: "https://www.google.com/maps/search/?api=1&query=REPLACE-ME",
+    name: "Hungarian House of New York",
+    address: "213 East 82nd Street, New York, NY 10028",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Hungarian+House+of+New+York%2C+213+East+82nd+Street%2C+New+York%2C+NY+10028",
     // ▶ TODO: the subway lines that stop nearest the venue, e.g. ["A", "C", "E"]. They show
     //   as route bullets in the "Where" card. Leave empty to show nothing.
-    trains: [] as string[],
+    trains: ["4", "5", "6", "Q"],
   },
 
   // ▶ TODO: a one-line welcome for your city. Keep it warm and cosy.
@@ -87,10 +87,10 @@ const event = {
 
   // ▶ TODO: your day's schedule. Add or remove rows freely.
   schedule: [
-    { time: "10:00 AM", activity: "Doors open, grab a snack and settle in" },
-    { time: "10:30 AM", activity: "Welcome + intro workshop: your first web page" },
-    { time: "12:30 PM", activity: "Lunch (on us!)" },
-    { time: "1:30 PM", activity: "Build time — make it yours, with mentors on hand" },
+    { time: "9:00 AM", activity: "Doors open, grab a snack and settle in" },
+    { time: "9:30 AM", activity: "Welcome + intro workshop: your first web page" },
+    { time: "12:00 PM", activity: "Lunch (on us!)" },
+    { time: "1:00 PM", activity: "Build time — make it yours, with mentors on hand" },
     { time: "4:30 PM", activity: "Show & tell: share what you made" },
     { time: "5:30 PM", activity: "Wrap up, prizes and goodbyes" },
   ],
@@ -99,7 +99,7 @@ const event = {
   //   `website` is each organizer's personal site: their name links to it. Leave it
   //   empty for someone without one and their name simply isn't a link.
   organizers: [
-    { name: "Kailey", role: "Lead Organizer", website: "https://yurt.com" },
+    { name: "Kailey", role: "Lead Organizer", website: "https://kaileyliou.com/" },
     { name: "Alex", role: "Organizer", website: "https://alexradu.co" },
     { name: "Felesha", role: "Organizer", website: "https://feleshafish.github.io/cocoa-jumpstart/" },
     { name: "Lauren", role: "Organizer", website: "https://laurenchen.net/" },
@@ -121,12 +121,11 @@ const event = {
   //   already answered on the main site, which this links to. Answers are trusted HTML,
   //   so you can include <a href="…">links</a>. Remove any you don't need.
   faqs: [
-    // No venue yet: bring this back with the "Where" card below.
-    // {
-    //   question: "Where exactly is it?",
-    //   answer:
-    //     'At [Venue name] — <a href="#details">see the details above</a> for the full address and a map link.',
-    // },
+    {
+      question: "Where exactly is it?",
+      answer:
+        'At the Hungarian House of New York — <a href="#details">see the details above</a> for the full address and a map link.',
+    },
     {
       question: "How much does it cost?",
       answer: "Nothing! Cocoa is completely free, food and all.",
@@ -143,7 +142,7 @@ const event = {
     {
       question: "I have another question!",
       answer:
-        'Email us at <a href="mailto:[your-event-email]">[your-event-email]</a>, or ask in #cocoa on the <a href="https://hackclub.com/slack">Hack Club Slack</a>. More answers are on the <a href="https://cocoa.hackclub.com/#faq">main Cocoa FAQ</a>.',
+        'Email us at <a href="mailto:nyc@cocoa.hackclub.com">nyc@cocoa.hackclub.com</a>, or ask in #cocoa on the <a href="https://hackclub.com/slack">Hack Club Slack</a>. More answers are on the <a href="https://cocoa.hackclub.com/#faq">main Cocoa FAQ</a>.',
     },
   ],
 };
@@ -307,8 +306,8 @@ const valances = [
 
     {/* ───────────────────────── ABOUT ───────────────────────── */}
     <section id="about" class="@container mx-auto max-w-page px-gutter py-[6vh]">
-      <div class="mx-auto flex max-w-2xl flex-col items-center gap-[6vh] lg:max-w-none lg:flex-row lg:items-center lg:justify-center lg:gap-[4cqw]">
-        <div class="grid w-full gap-[6vh] lg:w-[88%] lg:grid-cols-2 lg:gap-[3.5cqw]">
+      <div class="mx-auto flex max-w-2xl flex-col items-center gap-[6vh] lg:max-w-none lg:flex-row lg:items-center lg:justify-between lg:gap-[4cqw]">
+        <div class="flex w-full flex-col gap-[6vh] lg:w-[54%] lg:gap-[5cqw]">
           <Card class="text-center" data-reveal>
             <h2 class="mb-[0.75em] font-display text-card-title leading-tight">What's Cocoa?</h2>
             <p class="text-card-body leading-snug">
@@ -324,17 +323,16 @@ const valances = [
           </Card>
         </div>
 
-        {/* ▶ TODO: swap for a photo that fits your city. */}
-        <!-- <WobblyImage
+        <WobblyImage
           src={venuePhoto}
-          alt="Two teens leaning over a laptop together at a busy table of snacks and drinks, with more people working in the bright room behind them"
+          alt="The main hall at the Hungarian House of New York: a bright room with a wide parquet floor, rows of red chairs along the walls, round chandeliers, and a stage with a piano and a projector screen"
           frameWidth={400}
           radius={30}
           strokeWidth={6}
           seed={720}
           class="w-full max-w-md lg:w-[39%] lg:max-w-none photo-tilt-right"
           data-reveal
-        /> -->
+        />
       </div>
     </section>
 
@@ -358,23 +356,21 @@ const valances = [
         }
       </div>
 
-      {/* Two columns while the "Where" card is commented out: back to lg:grid-cols-3 with it */}
-      <div class="mx-auto grid max-w-2xl grid-cols-1 gap-[4vh] lg:max-w-none lg:w-[88%] lg:grid-cols-2 lg:gap-[3cqw]">
+      <div class="mx-auto grid max-w-2xl grid-cols-1 gap-[4vh] lg:max-w-none lg:w-[88%] lg:grid-cols-3 lg:gap-[3cqw]">
         <Card class="text-center" data-reveal>
           <h3 class="mb-[0.5em] font-display text-card-title leading-tight">When</h3>
           <p class="text-card-body leading-snug">{event.date}</p>
           <p class="mt-[0.3em] text-card-body leading-snug text-white/85">{event.time}</p>
         </Card>
 
-        {/* No venue yet: uncomment once `event.venue` is filled in.
         <Card class="text-center" data-reveal>
           <h3 class="mb-[0.5em] font-display text-card-title leading-tight">Where</h3>
           <p class="text-card-body leading-snug">{event.venue.name}</p>
-          <p class="mt-[0.3em] text-card-body leading-snug text-white/85">{event.venue.address}</p>
+          <p class="mt-[0.3em] text-card-body leading-snug text-balance text-white/85">{event.venue.address}</p>
           {
             event.venue.trains.length > 0 && (
               <p class="mt-[0.6em] flex flex-wrap items-center justify-center gap-[0.3em] text-card-body leading-none">
-                <span class="mr-[0.2em] leading-snug text-white/85">Nearest trains</span>
+                <span class="mr-[0.2em] leading-snug text-white/85 lg:mr-0 lg:w-full">Nearest trains</span>
                 {routeBullets(event.venue.trains, 810).map(({ letter, fill, shape }) => (
                   <span class="relative isolate grid size-[1.6em] place-items-center font-display text-chocolate-700">
                     <svg viewBox="-16 -16 152 152" class="absolute inset-0 -z-10 size-full" aria-hidden="true">
@@ -390,13 +386,12 @@ const valances = [
             href={event.venue.mapsUrl}
             target="_blank"
             rel="noopener"
-            class="link mt-[0.6em] inline-block font-semibold text-white hover:text-pastel-blue-300"
+            class="link mt-[0.6em] inline-block text-card-body font-semibold text-white hover:text-pastel-blue-300"
           >
             Get directions →
             <span class="sr-only"> (opens in a new tab)</span>
           </a>
         </Card>
-        */}
 
         <Card class="flex flex-col items-center justify-center text-center" data-reveal>
           <h3 class="mb-[0.5em] font-display text-card-title leading-tight">Cost</h3>
