@@ -234,6 +234,7 @@ const mapArrow = [
   description={`Build your first personal website at Cocoa ${event.city}, ${event.date}.`}
 >
   <SiteBackground>
+    <main>
 
     {/* ───────────────────────── HERO ───────────────────────── */}
 
@@ -255,7 +256,7 @@ const mapArrow = [
         </h1>
 
         {/* Navigation links, centered on the painted cloud. */}
-        <nav>
+        <nav aria-label="On this page">
           <ul class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)]">
             {
               navLinks.map(({ label, href }) => (
@@ -271,7 +272,7 @@ const mapArrow = [
 
       </header>
 
-      <main class="flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left">
+      <div id="content" tabindex="-1" class="outline-none flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left">
 
         {/* Event title, date and signup. */}
         <section class="flex flex-col items-center gap-[4vh] lg:items-start">
@@ -332,7 +333,7 @@ const mapArrow = [
 
         </figure>
 
-      </main>
+      </div>
     </div>
 
     {/* ───────────────────────── ABOUT ───────────────────────── */}
@@ -443,7 +444,7 @@ const mapArrow = [
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="group flex w-full flex-col items-center gap-[0.5em] font-semibold text-white transition-[translate,rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+                  class="group flex flex-col items-center gap-[0.5em] font-semibold text-white transition-[translate,rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-8 focus-visible:outline-chocolate-700"
                 >
                   <span class="relative isolate grid aspect-square w-full place-items-center p-[1em]">
                     <Outline
@@ -453,6 +454,7 @@ const mapArrow = [
                     <Image src={sponsorLogo} alt="" width={400} class="size-full object-contain" />
                   </span>
                   <span class="w-full text-center">{name}</span>
+                  <span class="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
             ))
@@ -466,6 +468,7 @@ const mapArrow = [
     {/* ───────────────────── DETAILS (when & where) ───────────────────── */}
 
     <section id="details" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <h2 class="sr-only">Details</h2>
 
       <div class="mx-auto grid max-w-2xl grid-cols-1 gap-[4vh] lg:max-w-none lg:w-[88%] lg:grid-cols-3 lg:gap-[3cqw]">
 
@@ -503,6 +506,7 @@ const mapArrow = [
             class="link mt-[0.6em] inline-block font-semibold text-white hover:text-pastel-blue-300"
           >
             Get directions →
+            <span class="sr-only"> (opens in a new tab)</span>
           </a>
         </Card>
 
@@ -525,7 +529,7 @@ const mapArrow = [
       >
         <WobblyImage
           src={venuePhoto}
-          alt="The San Jose event venue"
+          alt="A large open room with rows of ceiling lights, and people working at tables near the windows"
           frameWidth={400}
           radius={30}
           strokeWidth={6}
@@ -606,7 +610,7 @@ const mapArrow = [
             <li data-reveal>
               <a
                 href={href}
-                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-8 focus-visible:outline-chocolate-700"
               >
                 <Card class="flex h-full flex-col items-center gap-[0.9em] text-center text-card-body">
 
@@ -718,6 +722,7 @@ const mapArrow = [
 
     </section>
 
+    </main>
   </SiteBackground>
 
   <Footer />

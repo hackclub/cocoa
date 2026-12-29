@@ -18,4 +18,5 @@ const { label, class: className = "" } = Astro.props;
 
 <a href={site.signupUrl} target="_blank" rel="noopener" class:list={["btn btn-primary", className]}>
   {label}
+  <span class="sr-only"> (opens in a new tab)</span>
 </a>

@@ -250,6 +250,7 @@ const events = [
 
 <Layout>
   <SiteBackground>
+    <main>
     <div
       class="mx-auto flex min-h-svh max-w-page flex-col gap-[6vh] px-gutter py-[4vh]"
     >
@@ -265,7 +266,7 @@ const events = [
         {/* The links sit centred on the painted cloud: from lg the list is exactly as wide as
             the cloud and ends where it does (hence the negative margin, which cancels the
             page gutter), and it drops to the cloud's middle. See --cloud-* in global.css. */}
-        <nav>
+        <nav aria-label="On this page">
           <ul
             class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)]"
           >
@@ -282,8 +283,10 @@ const events = [
         </nav>
       </header>
 
-      <main
-        class="flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left"
+      <div
+        id="content"
+        tabindex="-1"
+        class="outline-none flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left"
       >
         <section class="flex flex-col items-center gap-[4vh] lg:items-start">
           <h2 class="font-display text-hero leading-tight">
@@ -312,7 +315,7 @@ const events = [
           <form
             method="get"
             action={site.signupUrl}
-            class="relative isolate flex w-full max-w-[24em] items-center gap-2 p-[0.45em] pl-[1.1em] text-cta font-semibold"
+            class="relative isolate flex w-full max-w-[24em] rounded-full outline-offset-8 outline-chocolate-700 has-[input:focus-visible]:outline-4 items-center gap-2 p-[0.45em] pl-[1.1em] text-cta font-semibold"
           >
             {/* rx matches half the form's height, giving a pill shape */}
             <Outline class="[rx:1.65em] [stroke-width:0.25em]" />
@@ -321,6 +324,7 @@ const events = [
               id="email"
               name="email"
               type="email"
+              autocomplete="email"
               required
               placeholder="cocoa@hackclub.com"
               class="min-w-0 flex-1 bg-transparent text-white placeholder:text-white/60 focus:outline-none"
@@ -346,7 +350,7 @@ const events = [
 
           <EventMap class="w-full" />
         </figure>
-      </main>
+      </div>
     </div>
 
     <section id="about" class="@container mx-auto max-w-page px-gutter py-[6vh]">
@@ -482,7 +486,7 @@ const events = [
                 href={href}
                 target="_blank"
                 rel="noopener"
-                class="group block rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+                class="group block rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-8 focus-visible:outline-chocolate-700"
               >
                 <SiteWindow src={screenshot} alt={alt} address={address} fill={fill} seed={610 + i * 10} class="w-full" />
                 <p class="relative isolate mx-auto mt-[1.2em] w-fit px-[0.9em] py-[0.25em] font-display text-card-title text-chocolate-700">
@@ -525,7 +529,7 @@ const events = [
             <li data-reveal>
               <a
                 href={href}
-                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-8 focus-visible:outline-chocolate-700"
               >
                 <Card class="flex h-full flex-col items-center gap-[0.9em] text-center text-card-body">
                   <h3 class="font-display text-card-heading leading-tight">{name}</h3>
@@ -608,6 +612,7 @@ const events = [
         }
       </div>
     </section>
+    </main>
   </SiteBackground>
 
   <Footer />

@@ -19,7 +19,7 @@ const { class: className } = Astro.props;
 <link rel="preload" href="/api/map-pins.json" as="fetch" crossorigin="anonymous" />
 <div data-event-map class:list={["relative isolate aspect-3/2 text-chocolate-700", className]}>
   <div data-map-frame class="absolute inset-0">
-    <div data-map class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
+    <div data-map role="region" aria-label="Map of Cocoa events" class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
     <svg aria-hidden="true" class="pointer-events-none absolute inset-0 z-1100 size-full overflow-visible">
       <path fill-rule="evenodd" class="fill-chocolate-700"></path>
     </svg>
@@ -42,7 +42,7 @@ const { class: className } = Astro.props;
   <dialog data-map-modal class="modal" aria-label="Map of Cocoa events">
     <div class="modal-box h-[min(85svh,1000px)] max-h-none w-[min(94vw,1600px)] max-w-none overflow-visible bg-transparent p-0 shadow-none">
       <div data-map-frame class="relative isolate size-full text-chocolate-700">
-        <div data-map class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
+        <div data-map role="region" aria-label="Map of Cocoa events" class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
         <svg aria-hidden="true" class="pointer-events-none absolute inset-0 z-1100 size-full overflow-visible">
           <path fill-rule="evenodd" class="fill-chocolate-700"></path>
         </svg>
@@ -135,7 +135,8 @@ const { class: className } = Astro.props;
   // HTML, so a name or link from the database can never inject markup.
   const popupContent = (events: MapEvent[]) => {
     const list = document.createElement("ul");
-    list.className = "flex flex-col gap-[0.6em]";
+    list.className = "flex flex-col gap-[0.6em] outline-none";
+    list.tabIndex = -1; // so the script can move the focus here (see showPins)
     for (const event of events) {
       const item = document.createElement("li");
       const name = document.createElement("p");
@@ -151,6 +152,10 @@ const { class: className } = Astro.props;
         if (new URL(event.url).origin !== location.origin) {
           link.target = "_blank";
           link.rel = "noopener";
+          const hint = document.createElement("span");
+          hint.className = "sr-only";
+          hint.textContent = " (opens in a new tab)";
+          link.append(hint);
         }
         item.append(link);
       }
@@ -164,7 +169,16 @@ const { class: className } = Astro.props;
   const framedMap = (frameRoot: HTMLElement, seed: number, options: L.MapOptions) => {
     const mapEl = frameRoot.querySelector<HTMLElement>("[data-map]")!;
     const frame = frameRoot.querySelector<SVGPathElement>("svg path")!;
-    const map = L.map(mapEl, { zoomSnap: 0.25, ...options });
+    // Leaflet animates by itself, so it has to be told when the device asks for less motion
+    const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const map = L.map(mapEl, {
+      zoomSnap: 0.25,
+      zoomAnimation: animate,
+      fadeAnimation: animate,
+      markerZoomAnimation: animate,
+      inertia: animate,
+      ...options,
+    });
     lowPriorityTiles("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution:
@@ -194,9 +208,24 @@ const { class: className } = Astro.props;
         if (!Number.isFinite(lat) || !Number.isFinite(lng) || !Array.isArray(events)) continue;
         const key = `${lat},${lng}`;
         const icon = pinIcon(options.isNew?.(key) ? 300 + dropped++ * 120 : undefined);
-        L.marker([lat, lng], { icon, keyboard: options.keyboard, title: events.map(eventName).join(", ") })
+        const marker = L.marker([lat, lng], { icon, keyboard: options.keyboard, title: events.map(eventName).join(", ") })
           .bindPopup(() => popupContent(events), { className: "cocoa-popup", maxWidth: 260 })
           .addTo(pins);
+        if (!options.keyboard) continue;
+
+        // Opened with the keyboard, a popup takes the focus (it comes after every pin in the tab
+        // order, so it would be out of reach) and hands it back to its pin when it closes
+        marker.on("popupopen", ({ popup }) => {
+          const pin = marker.getElement();
+          if (!pin?.matches(":focus-visible")) return;
+          const popupEl = popup.getElement()!;
+          popupEl.querySelector<HTMLElement>("ul")!.focus({ preventScroll: true });
+          marker.once("popupclose", () => {
+            // Without Leaflet's fade the popup is already gone, leaving the focus on the body
+            const focused = document.activeElement;
+            if (focused === document.body || popupEl.contains(focused)) pin.focus({ preventScroll: true });
+          });
+        });
       }
     };
 
@@ -248,6 +277,16 @@ const { class: className } = Astro.props;
 </script>
 
 <style>
+  /* The map is clipped to its frame, which would hide its own focus ring, so the frame shows it */
+  [data-map]:focus-visible {
+    outline: none;
+  }
+  [data-map-frame]:has(> [data-map]:focus-visible) {
+    border-radius: 28px;
+    outline: 4px solid var(--color-chocolate-700);
+    outline-offset: 8px;
+  }
+
   /* OpenStreetMap's tiles, softened and warmed a little to sit with the painted background */
   [data-map-frame] :global(.leaflet-tile-pane) {
     filter: saturate(0.7) sepia(0.15) brightness(1.03);
@@ -277,6 +316,10 @@ const { class: className } = Astro.props;
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.35;
+  }
+  /* Leaflet's own link blue is too faint on the yellow */
+  [data-map-frame] :global(.cocoa-popup .leaflet-popup-content a) {
+    color: inherit;
   }
   [data-map-frame] :global(.cocoa-popup .leaflet-popup-tip) {
     background: var(--color-chocolate-700);

@@ -225,6 +225,7 @@ const valances = [
 
 <Layout title={`Cocoa ${event.city}`} description={`Build your first personal website at Cocoa ${event.city}, ${event.date}.`}>
   <SiteBackground>
+    <main>
     {/* ───────────────────────── HERO ───────────────────────── */}
     <div class="mx-auto flex min-h-svh max-w-page flex-col gap-[6vh] px-gutter py-[4vh]">
       <header class="flex flex-col-reverse items-center gap-[3vh] lg:flex-row lg:items-start lg:justify-between">
@@ -238,7 +239,7 @@ const valances = [
         {/* The links sit centred on the painted cloud: from lg the list is exactly as wide as
             the cloud and ends where it does (hence the negative margin, which cancels the
             page gutter), and it drops to the cloud's middle. See --cloud-* in global.css. */}
-        <nav>
+        <nav aria-label="On this page">
           <ul class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)]">
             {
               navLinks.map(({ label, href }) => (
@@ -253,7 +254,7 @@ const valances = [
         </nav>
       </header>
 
-      <main class="flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left">
+      <div id="content" tabindex="-1" class="outline-none flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left">
         <section class="flex flex-col items-center gap-[4vh] lg:items-start">
           <h2 class="max-w-[20ch] font-display text-hero leading-tight text-balance">
             Build your first personal website in {event.city}!
@@ -299,7 +300,7 @@ const valances = [
               Pins load from /api/map-pins.json, same as the main site. */}
           <EventMap class="w-full" />
         </figure>
-      </main>
+      </div>
     </div>
 
     {/* ───────────────────────── ABOUT ───────────────────────── */}
@@ -337,6 +338,7 @@ const valances = [
 
     {/* ───────────────────── DETAILS (when & where) ───────────────────── */}
     <section id="details" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <h2 class="sr-only">Details</h2>
       {/* A corner-deli awning over the details: a band listing what's inside, and a scalloped
           valance hanging from it (tucked behind the band's outline). */}
       <div class="isolate mx-auto mb-[clamp(0.75rem,1.6cqw,2rem)] max-w-2xl lg:w-[88%] lg:max-w-none" data-reveal>
@@ -389,6 +391,7 @@ const valances = [
             class="link mt-[0.6em] inline-block font-semibold text-white hover:text-pastel-blue-300"
           >
             Get directions →
+            <span class="sr-only"> (opens in a new tab)</span>
           </a>
         </Card>
         */}
@@ -464,6 +467,7 @@ const valances = [
                 {website ? (
                   <a href={website} target="_blank" rel="noopener" class="link font-semibold hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300">
                     {name}
+                    <span class="sr-only"> (opens in a new tab)</span>
                   </a>
                 ) : (
                   <span class="font-semibold">{name}</span>
@@ -499,6 +503,7 @@ const valances = [
                       <Image src={sponsorLogo} alt="" width={400} class="size-full object-contain" />
                     </span>
                     <span class="group-hover:underline group-focus-visible:underline">{name}</span>
+                    <span class="sr-only"> (opens in a new tab)</span>
                   </a>
                 </li>
               ))}
@@ -545,7 +550,7 @@ const valances = [
             <li data-reveal>
               <a
                 href={href}
-                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-8 focus-visible:outline-chocolate-700"
               >
                 <Card class="flex h-full flex-col items-center gap-[0.9em] text-center text-card-body">
                   <h3 class="font-display text-card-heading leading-tight">{name}</h3>
@@ -640,6 +645,7 @@ const valances = [
         <SignupButton label={`Sign up for Cocoa ${event.city}!`} class="mt-[0.5em] text-cta font-semibold" />
       </Card>
     </section>
+    </main>
   </SiteBackground>
 
   <script>

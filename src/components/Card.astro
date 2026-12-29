@@ -10,7 +10,7 @@ interface Props {
 const { class: className, "data-reveal": reveal } = Astro.props;
 ---
 
-<article
+<div
   data-reveal={reveal}
   class:list={[
     "relative isolate px-[clamp(1rem,2cqw,2.5rem)] py-[clamp(1rem,2.4cqw,3rem)] text-white",
@@ -19,4 +19,4 @@ const { class: className, "data-reveal": reveal } = Astro.props;
 >
   <Outline class="[rx:clamp(1rem,1.7cqw,2rem)] [stroke-width:clamp(5px,0.6cqw,10px)]" />
   <slot />
-</article>
+</div>

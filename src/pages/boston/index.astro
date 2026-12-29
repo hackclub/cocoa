@@ -22,6 +22,8 @@ import { cubic, polyline, wobblyLine, wobblyOutline } from "../../lib/wobble";
 import logo from "./logo.png";
 import pcbwayLogo from "./pcbway.svg";
 import codecraftersLogo from "./codecrafters.svg";
+import wixLogo from "./wix.png";
+import letsRoamLogo from "./lets-roam.png";
 import displayFont from "./fonts/cherry-bomb-one-latin.woff2?url";
 import bodyFont from "./fonts/fredoka-latin.woff2?url";
 import venuePhoto from "./venue.jpg";
@@ -96,22 +98,38 @@ const event = {
 
   // A sponsor without a `logo` shows as a gray box with its name. To swap in the real one, put
   // the file in this folder, import it at the top and set `logo`. `href` makes the tile a link,
-  // and `blurb` is one line of text under it.
+  // and `blurb` is one line of text under it. `logoSize` shrinks a heavy logo that would outweigh
+  // the others at full size.
   sponsors: [
-    { name: "PCBWay", href: "https://www.pcbway.com/", logo: pcbwayLogo },
+    // TODO: hidden until Paper sends a logo and/or `blurb`, expected before Jan 1. Set them (and
+    // `href`, if they want a link) and uncomment.
+    // TODO: all attendees get free Paper Pro access. Say how to redeem it once Paper tells us.
+    // { name: "Paper" },
     {
       name: "CodeCrafters",
       href: "https://codecrafters.io",
       logo: codecraftersLogo,
     },
-    // TODO: hidden until Wix sends a logo. Set `logo` (and `href`, if they want a link) and
-    // uncomment.
-    // { name: "Wix" },
-    // TODO: hidden until Paper sends a logo and/or `blurb`, expected before Jan 1. Set them (and
-    // `href`, if they want a link) and uncomment.
-    // TODO: all attendees get free Paper Pro access. Say how to redeem it once Paper tells us.
-    // { name: "Paper" },
-  ] as { name: string; href?: string; logo?: ImageMetadata; blurb?: string }[],
+    {
+      name: "Wix",
+      href: "https://www.wix.com",
+      logo: wixLogo,
+      logoSize: "size-[58%]",
+    },
+    {
+      name: "Let's Roam",
+      href: "https://www.letsroam.com",
+      logo: letsRoamLogo,
+      logoSize: "size-[80%]",
+    },
+    { name: "PCBWay", href: "https://www.pcbway.com/", logo: pcbwayLogo },
+  ] as {
+    name: string;
+    href?: string;
+    logo?: ImageMetadata;
+    logoSize?: string;
+    blurb?: string;
+  }[],
 
   faqs: [
     {
@@ -252,13 +270,6 @@ const roundel = wobblyOutline({
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
   </Fragment>
-
-  <a
-    href="#content"
-    class="btn btn-primary fixed top-4 left-4 z-2000 font-semibold not-focus:sr-only"
-  >
-    Skip to content
-  </a>
 
   <svg class="absolute size-0" aria-hidden="true">
     <defs>
@@ -593,6 +604,7 @@ const roundel = wobblyOutline({
               class="link mt-[0.7em] inline-block text-card-body font-semibold text-white hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300"
             >
               Get directions →
+              <span class="sr-only"> (opens in a new tab)</span>
             </a>
           </Card>
 
@@ -687,16 +699,17 @@ const roundel = wobblyOutline({
             : "Thanks to our sponsors!"}
         </h2>
         <ul class="mx-auto grid max-w-xs grid-cols-1 gap-[1.2em] sm:max-w-none sm:grid-cols-2">
-          {event.sponsors.map(({ name, href, logo: sponsorLogo, blurb }) => {
+          {event.sponsors.map(({ name, href, logo: sponsorLogo, logoSize = "size-full", blurb }) => {
             const Tile = href ? "a" : "div";
+            // With an odd number of sponsors, the last one is centred on its own row
             return (
-              <li>
+              <li class="sm:last:odd:col-span-2 sm:last:odd:w-[calc(50%-0.6em)] sm:last:odd:justify-self-center">
                 <Tile
                   {...(href && { href, target: "_blank", rel: "noopener" })}
                   class:list={[
                     "block rounded-[clamp(0.75rem,1.2cqw,1.5rem)]",
                     href &&
-                      "transition-[rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-300",
+                      "transition-[rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-8 focus-visible:outline-chocolate-700",
                   ]}
                 >
                   <span class="relative isolate grid aspect-[5/2] min-h-0 w-full grid-rows-[minmax(0,1fr)] place-items-center px-[1.4em] py-[1em]">
@@ -709,7 +722,7 @@ const roundel = wobblyOutline({
                         src={sponsorLogo}
                         alt={name}
                         width={480}
-                        class="size-full object-contain"
+                        class:list={[logoSize, "object-contain"]}
                       />
                     ) : (
                       <span class="text-card-body font-semibold text-chocolate-700">
@@ -756,7 +769,7 @@ const roundel = wobblyOutline({
           <li data-reveal>
             <a
               href={href}
-              class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+              class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-8 focus-visible:outline-chocolate-700"
             >
               <Card class="flex h-full flex-col items-center gap-[0.9em] text-center text-card-body">
                 <h3 class="font-display text-card-heading leading-tight">

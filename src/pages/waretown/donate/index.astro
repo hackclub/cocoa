@@ -18,9 +18,20 @@
             border: none;
             display: block;
         }
+        /* For screen readers only (this page doesn't load the site's styles) */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
     </style>
 </head>
 <body>
-<iframe src="https://hcb.hackclub.com/donations/start/cocoa-waretown" style="border:none;" name="donateFrame" scrolling="yes" frameborder="0" marginheight="0px" marginwidth="0px" height="512px" width="512px" allowfullscreen></iframe>
+<main>
+<h1 class="sr-only">Donate to Cocoa Waretown</h1>
+<iframe title="Donation form for Cocoa Waretown" src="https://hcb.hackclub.com/donations/start/cocoa-waretown" style="border:none;" name="donateFrame" scrolling="yes" frameborder="0" marginheight="0px" marginwidth="0px" height="512px" width="512px" allowfullscreen></iframe>
+</main>
 </body>
 </html>

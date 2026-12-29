@@ -60,6 +60,11 @@ const { title = "Hack Club Cocoa", description } = Astro.props;
     </script>
   </head>
   <body class="bg-white font-sans text-chocolate-500">
+    {/* The first tab stop on every page. Each page marks where its content starts with
+        id="content" and tabindex="-1" */}
+    <a href="#content" class="btn btn-primary fixed top-4 left-4 z-2000 font-semibold not-focus:sr-only">
+      Skip to content
+    </a>
     <slot />
   </body>
 </html>

@@ -60,6 +60,12 @@
   nested layers) but any Tailwind class on the element overrides them.
 */
 @layer utilities {
+  /* Dark enough to show on the painted background, the map and brown cards alike */
+  :where(.btn:focus-visible) {
+    outline-width: 3px;
+    outline-color: var(--color-chocolate-700);
+  }
+
   /* daisyUI buttons have fixed heights; Cocoa's scale with the text around them (size with font size) */
   :where(.btn) {
     height: auto;
@@ -104,6 +110,23 @@
     :where(.btn:active) {
       scale: 0.97;
     }
+  }
+}
+
+/* Links and the map get a clear keyboard focus ring in their own text colour, unless their
+   classes set another one */
+@layer base {
+  :where(a, [tabindex="0"]):focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+/* White on `chocolate-300` is a soft contrast (2.9:1), so cards darken for anyone whose device
+   asks for more */
+@media (prefers-contrast: more) {
+  :root {
+    --color-chocolate-300: var(--color-chocolate-500);
   }
 }
 
@@ -154,6 +177,17 @@
       rotate: 0.5deg;
       scale: 1.01;
     }
+  }
+}
+
+/* Hovers, presses and pages that glide to their sections jump straight there instead */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -316,7 +350,6 @@
     }
 
     & li.task-list-item:has(> input:checked) {
-      color: var(--color-chocolate-300);
       text-decoration: line-through;
       text-decoration-color: var(--color-chocolate-300);
     }
