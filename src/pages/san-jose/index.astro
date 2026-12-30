@@ -23,7 +23,7 @@ import DrawnArrow from "../../components/DrawnArrow.astro";
 import EventMap from "../../components/EventMap.astro";
 import SignupButton from "../../components/SignupButton.astro";
 
-import { cubic, polyline } from "../../lib/wobble";
+import { cubic, polyline, wobblyOutline } from "../../lib/wobble";
 
 // Event branding
 import logo from "./logo.png";
@@ -75,7 +75,7 @@ const event = {
   },
 
   intro:
-    "Come build your first personal website with us in San Jose! No coding experience needed — just bring a laptop and yourself.",
+    "Come build your first personal website with us in San Jose! No coding experience is needed - we'll have workshops and mentors to help you out! It's completely free, including food, drinks, and cool swag + a hot cocoa bar and a photobooth! Just bring a laptop and yourself.",
 
   schedule: [
     { time: "8:00 AM", activity: "Check-In" },
@@ -263,6 +263,16 @@ const mapArrow = [
 
 // Seeds for this page's wobbly outlines and frames use the 800 block,
 // keeping them unique from the other city pages.
+
+// The schedule follows a route map: a station for every stop, with track connecting the stops.
+const station = (seed: number) =>
+  wobblyOutline({
+    width: 120,
+    height: 120,
+    radius: 60,
+    strokeWidth: 22,
+    seed,
+  });
 ---
 
 <Layout
@@ -584,7 +594,6 @@ const mapArrow = [
     {/* ───────────────────────── SCHEDULE ───────────────────────── */}
 
     <section id="schedule" class="@container mx-auto max-w-page px-gutter py-[6vh]">
-
       <Card
         class="mx-auto w-full max-w-2xl text-center lg:w-[46%] lg:max-w-none"
         data-reveal
@@ -594,26 +603,52 @@ const mapArrow = [
         </h2>
       </Card>
 
-      <ul class="mx-auto mt-[6vh] flex max-w-2xl flex-col gap-[clamp(1rem,2cqw,2rem)] lg:mt-[4cqw] lg:w-[70%] lg:max-w-none">
+      <Card
+        class="mx-auto mt-[6vh] max-w-2xl lg:mt-[4cqw] lg:w-[70%] lg:max-w-none"
+        data-reveal
+      >
+        <ol class="flex flex-col gap-[1.5em] py-[0.5em] text-card-body">
         {
-          event.schedule.map(({ time, activity }) => (
+          event.schedule.map(({ time, activity }, i) => (
             <li
-              class="relative isolate flex flex-col gap-[0.2em] px-[clamp(1.25rem,2cqw,2.5rem)] py-[clamp(1rem,1.8cqw,2rem)] text-white sm:flex-row sm:items-baseline sm:gap-[1.5em]"
+              class="relative pl-[3em]"
               data-reveal
             >
-              <Outline class="[rx:clamp(1rem,1.5cqw,1.75rem)] [stroke-width:clamp(5px,0.4cqw,8px)]" />
-
-              <span class="shrink-0 font-display text-card-title leading-tight sm:w-[7em]">
-                {time}
-              </span>
-
-              <span class="text-card-body leading-snug">
-                {activity}
-              </span>
+              {i < event.schedule.length - 1 && (
+                <svg
+                  viewBox="0 0 20 100"
+                  preserveAspectRatio="none"
+                  class="absolute top-[0.9em] left-[0.4em] h-[calc(100%+1.5em)] w-[1em] text-schedule-yellow"
+                  aria-hidden="true"
+                >
+                  <line
+                    x1="10"
+                    y1="0"
+                    x2="10"
+                    y2="100"
+                    stroke="currentColor"
+                    stroke-width="5"
+                  />
+                </svg>
+              )}
+              <svg
+                viewBox="-16 -16 152 152"
+                class="absolute top-0 left-0 size-[1.8em]"
+                aria-hidden="true"
+              >
+                <path d={station(791 + i).outer} class="fill-chocolate-700" />
+                <path
+                  d={station(791 + i).inner}
+                  class="fill-white"
+                />
+              </svg>
+              <p class="font-display text-card-title leading-tight">{time}</p>
+              <p class="mt-[0.15em] leading-snug">{activity}</p>
             </li>
           ))
         }
-      </ul>
+        </ol>
+      </Card>
 
     </section>
 
