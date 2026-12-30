@@ -30,6 +30,8 @@ import codecraftersLogo from "./codecrafters.svg";
 import wixLogo from "./wix.png";
 import cleanshotLogo from "./cleanshot.png";
 import letsRoamLogo from "./lets-roam.png";
+import kadmiumLogo from "./kadmium.png";
+import glassBottomGamesLogo from "./glass-bottom-games.png";
 import venuePhoto from "./venue.jpg";
 
 import scrapyard from "../../assets/scrapyard.png";
@@ -103,12 +105,13 @@ const event = {
   // A sponsor without a `logo` shows as a gray box with its name. To swap in the real one, put
   // the file in this folder, import it at the top and set `logo`. `href` makes the tile a link,
   // and `blurb` is one line of text under it. `logoSize` shrinks a heavy logo that would outweigh
-  // the others at full size. One list per tier, top tier first.
+  // the others at full size. `showName` writes the name beside a logo that's only an icon, so it
+  // fills its tile like the others. One list per tier, top tier first.
   sponsorTiers: [
     [
+      { name: "SSOJet", href: "https://ssojet.com", logo: ssojetLogo },
       // TODO: all attendees get free Paper Pro access. Say how to redeem it once Paper tells us.
       { name: "Paper", href: "https://paper.design", logo: paperLogo },
-      { name: "SSOJet", href: "https://ssojet.com", logo: ssojetLogo },
     ],
     [
       { name: "Mailazy", href: "https://mailazy.com", logo: mailazyLogo },
@@ -117,6 +120,14 @@ const event = {
         href: "https://codecrafters.io",
         logo: codecraftersLogo,
       },
+      {
+        name: "Kadmium",
+        href: "https://www.kadmium.dev",
+        logo: kadmiumLogo,
+        showName: true,
+      },
+    ],
+    [
       {
         name: "Wix",
         href: "https://www.wix.com",
@@ -129,15 +140,19 @@ const event = {
         logo: letsRoamLogo,
         logoSize: "size-[80%]",
       },
+      { name: "Master.dev", href: "https://master.dev", logo: masterDevLogo },
       { name: "CleanShot X", href: "https://cleanshot.com", logo: cleanshotLogo },
-    ],
-    [
       {
         name: "CraftPix",
         href: "https://craftpix.net/?utm_source=cocoa.hackclub.com&utm_medium=gamejam&utm_campaign=hackclub",
         logo: craftpixLogo,
       },
-      { name: "Master.dev", href: "https://master.dev", logo: masterDevLogo },
+      {
+        name: "Glass Bottom Games",
+        href: "https://glassbottomgames.com",
+        logo: glassBottomGamesLogo,
+        showName: true,
+      },
       { name: "PCBWay", href: "https://www.pcbway.com/", logo: pcbwayLogo },
     ],
   ] as {
@@ -145,6 +160,7 @@ const event = {
     href?: string;
     logo?: ImageMetadata;
     logoSize?: string;
+    showName?: boolean;
     blurb?: string;
   }[][],
 
@@ -720,7 +736,7 @@ const tileWidths = [
               <span class="sr-only">Tier {tier + 1} sponsors</span>
             </h3>
             <ul role="list" class="mx-auto flex max-w-xs flex-wrap justify-center gap-[1.2em] sm:max-w-none">
-              {sponsors.map(({ name, href, logo: sponsorLogo, logoSize = "size-full", blurb }) => {
+              {sponsors.map(({ name, href, logo: sponsorLogo, logoSize = "size-full", showName, blurb }) => {
                 const Tile = href ? "a" : "div";
                 // An equal share of the row, less the gaps. A row that isn't full is centred
                 return (
@@ -738,7 +754,21 @@ const tileWidths = [
                           fill={sponsorLogo ? "fill-white" : "fill-gray-300"}
                           class="[rx:clamp(0.75rem,1.2cqw,1.5rem)] [stroke-width:clamp(4px,0.4cqw,7px)]"
                         />
-                        {sponsorLogo ? (
+                        {sponsorLogo && showName ? (
+                          <span class="@container size-full">
+                            <span class="flex h-full items-center justify-center gap-[5cqw]">
+                              <Image
+                                src={sponsorLogo}
+                                alt=""
+                                width={480}
+                                class="h-full w-auto shrink-0"
+                              />
+                              <span class="text-left text-[11cqw] leading-[1.1] font-semibold text-chocolate-700">
+                                {name}
+                              </span>
+                            </span>
+                          </span>
+                        ) : sponsorLogo ? (
                           <Image
                             src={sponsorLogo}
                             alt={name}
