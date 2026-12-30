@@ -7,16 +7,17 @@
 import { site } from "../lib/site";
 
 interface Props {
+  lang?: "en" | "fr-CA";
   /** The button text, e.g. "Sign up for Cocoa Toronto!" */
   label: string;
   /** Extra classes, e.g. sizing like `text-cta font-semibold`. */
   class?: string;
 }
 
-const { label, class: className = "" } = Astro.props;
+const { label, class: className = "", lang = "en" } = Astro.props;
 ---
 
 <a href={site.signupUrl} target="_blank" rel="noopener" class:list={["btn btn-primary", className]}>
   {label}
-  <span class="sr-only"> (opens in a new tab)</span>
+  <span class="sr-only">{lang === "fr-CA" ? " (s’ouvre dans un nouvel onglet)" : " (opens in a new tab)"}</span>
 </a>

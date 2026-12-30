@@ -5,9 +5,14 @@ import { polyline, wobblyEdge, wobblyLine } from "../lib/wobble";
 import logo from "../assets/cocoa_logo_1.png";
 import { site } from "../lib/site";
 
+interface Props {
+  lang?: "en" | "fr-CA";
+}
+
+const fr = Astro.props.lang === "fr-CA";
 const linkGroups = [
   {
-    title: "Resources",
+    title: fr ? "Ressources" : "Resources",
     links: [
       { label: "Hack Club", href: "https://hackclub.com" },
       { label: "Slack", href: "https://hackclub.com/slack" },
@@ -18,25 +23,25 @@ const linkGroups = [
   {
     title: "Cocoa",
     links: [
-      { label: "About", href: "/#about" },
-      { label: "Get involved", href: "/#get-involved" },
-      { label: "Past events", href: "/#past-events" },
+      { label: fr ? "À propos" : "About", href: "/#about" },
+      { label: fr ? "Participer" : "Get involved", href: "/#get-involved" },
+      { label: fr ? "Événements passés" : "Past events", href: "/#past-events" },
       { label: "FAQ", href: "/#faq" },
     ],
   },
   {
-    title: "Say hi",
+    title: fr ? "Contact" : "Say hi",
     links: [
       { label: "cocoa@hackclub.com", href: "mailto:cocoa@hackclub.com" },
-      { label: "#cocoa on Slack", href: "https://hackclub.com/slack" },
+      { label: fr ? "#cocoa sur Slack" : "#cocoa on Slack", href: "https://hackclub.com/slack" },
     ],
   },
 ];
 
 // Hack Club's site-wide policies, in the bottom row on every page
 const legalLinks = [
-  { label: "Privacy & terms", href: "https://hackclub.com/privacy-and-terms" },
-  { label: "Fulfillment bounty", href: "https://forms.hackclub.com/bounty" },
+  { label: fr ? "Confidentialité et conditions" : "Privacy & terms", href: "https://hackclub.com/privacy-and-terms" },
+  { label: fr ? "Prime de livraison" : "Fulfillment bounty", href: "https://forms.hackclub.com/bounty" },
 ];
 
 // Stretched to the footer's width, so these are drawn wide and short
@@ -65,20 +70,20 @@ const creditLink =
     <Card class="flex flex-col items-center gap-[clamp(1rem,2cqw,2.5rem)] text-center md:flex-row md:justify-between md:text-left">
       <div>
         <h2 class="font-display text-card-heading leading-tight">
-          Ready to build your corner of the internet?
+          {fr ? "Envie de créer ton petit coin d’Internet?" : "Ready to build your corner of the internet?"}
         </h2>
         <p class="mt-[0.5em] text-card-body leading-snug">
-          Join a Cocoa website jam on Jan 16th–17th, 2027, or bring one to your city!
+          {fr ? "Participe à Cocoa les 16 et 17 janvier 2027 ou organise un atelier dans ta ville!" : "Join a Cocoa website jam on Jan 16th–17th, 2027, or bring one to your city!"}
         </p>
       </div>
 
       <div class="flex shrink-0 flex-wrap justify-center gap-[0.6em] text-cta font-semibold">
-        <a href={site.signupUrl} target="_blank" rel="noopener" class="btn btn-primary">Sign up!<span class="sr-only"> (opens in a new tab)</span></a>
+        <a href={site.signupUrl} target="_blank" rel="noopener" class="btn btn-primary">{fr ? "Inscris-toi!" : "Sign up!"}<span class="sr-only">{fr ? " (s’ouvre dans un nouvel onglet)" : " (opens in a new tab)"}</span></a>
         <a
           href="/#faq"
           class="btn btn-outline border-white text-white hover:border-white hover:bg-white hover:text-chocolate-700"
         >
-          Read the FAQ
+          {fr ? "Lire la FAQ" : "Read the FAQ"}
         </a>
       </div>
     </Card>
@@ -88,12 +93,12 @@ const creditLink =
     >
       <div class="col-span-2 md:col-span-3 lg:col-span-1">
         <a href="#" class="inline-block transition-transform hover:-rotate-2">
-          <Image src={logo} alt="Hack Club Cocoa, back to top" class="h-auto w-[clamp(11rem,17cqw,19rem)]" />
+          <Image src={logo} alt={fr ? "Hack Club Cocoa, retour en haut de page" : "Hack Club Cocoa, back to top"} class="h-auto w-[clamp(11rem,17cqw,19rem)]" />
         </a>
         <p class="mt-[1.25em] max-w-[28em] leading-relaxed text-white/85">
-          Hack Club is a 501(c)(3) nonprofit and network of 100k+ technical high schoolers. We
-          believe you learn best by building, so we’re creating community and providing grants so
-          you can make awesome projects.
+          {fr
+            ? "Hack Club est un organisme sans but lucratif de type 501(c)(3) qui rassemble plus de 100 000 élèves du secondaire passionnés de technologie. On croit que c’est en créant qu’on apprend le mieux. C’est pourquoi on bâtit une communauté et on offre des subventions pour t’aider à réaliser tes projets."
+            : "Hack Club is a 501(c)(3) nonprofit and network of 100k+ technical high schoolers. We believe you learn best by building, so we’re creating community and providing grants so you can make awesome projects."}
         </p>
       </div>
 
@@ -131,7 +136,7 @@ const creditLink =
       class="mt-[clamp(1rem,1.5cqw,2rem)] flex flex-col items-center justify-between gap-3 text-[clamp(0.875rem,1cqw,1.125rem)] text-white/85 sm:flex-row"
     >
       <p>
-        © {year} Hack Club. Made with love by <a href="https://github.com/pixelglide" class={creditLink}>David</a> and <a href="https://www.instagram.com/renaik08/githu" class={creditLink}>Ren</a>
+        © {year} Hack Club. {fr ? "Créé avec amour par" : "Made with love by"} <a href="https://github.com/pixelglide" class={creditLink}>David</a> {fr ? "et" : "and"} <a href="https://www.instagram.com/renaik08/githu" class={creditLink}>Ren</a>
       </p>
       <ul class="flex flex-wrap items-center justify-center gap-x-[1.5em] gap-y-2 font-semibold">
         {
@@ -144,7 +149,7 @@ const creditLink =
           ))
         }
         <li>
-          <a href="#" class="transition-colors hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300">Back to top ↑</a>
+          <a href="#" class="transition-colors hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300">{fr ? "Haut de page ↑" : "Back to top ↑"}</a>
         </li>
       </ul>
     </div>

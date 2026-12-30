@@ -2,15 +2,16 @@
 import "../styles/global.css";
 
 interface Props {
+  lang?: "en" | "fr-CA";
   title?: string;
   description?: string;
 }
 
-const { title = "Hack Club Cocoa", description } = Astro.props;
+const { title = "Hack Club Cocoa", description, lang = "en" } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -63,7 +64,7 @@ const { title = "Hack Club Cocoa", description } = Astro.props;
     {/* The first tab stop on every page. Each page marks where its content starts with
         id="content" and tabindex="-1" */}
     <a href="#content" class="btn btn-primary fixed top-4 left-4 z-2000 font-semibold not-focus:sr-only">
-      Skip to content
+      {lang === "fr-CA" ? "Aller au contenu" : "Skip to content"}
     </a>
     <slot />
   </body>
