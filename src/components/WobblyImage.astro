@@ -20,6 +20,8 @@ interface Props {
   /** The downloaded file's width in pixels, about twice its largest size on the page. The
    *  original's width unless set */
   fileWidth?: number;
+  aspectRatio?: number;
+  fit?: "cover" | "contain";
   class?: string;
   /** Marks the photo to scroll in (see the reveal styles in global.css) */
   "data-reveal"?: boolean;
@@ -33,12 +35,16 @@ const {
   seed,
   frameWidth = src.width,
   fileWidth = src.width,
+  aspectRatio,
+  fit = "cover",
   class: className,
   "data-reveal": reveal,
 } = Astro.props;
 
 const width = frameWidth;
-const height = Math.round((src.height * frameWidth) / src.width);
+const height = aspectRatio
+  ? Math.round(frameWidth / aspectRatio)
+  : Math.round((src.height * frameWidth) / src.width);
 
 // Drawn inside an SVG, so it needs the optimised file's URL directly
 const image = await getImage({ src, width: Math.min(fileWidth, src.width), format: "webp" });
@@ -62,7 +68,7 @@ const clipId = `wobbly-image-${seed}`;
     href={image.src}
     width="100%"
     height="100%"
-    preserveAspectRatio="xMidYMid slice"
+    preserveAspectRatio={fit === "contain" ? "xMidYMid meet" : "xMidYMid slice"}
     clip-path={`url(#${clipId})`}
   ></image>
 </svg>
