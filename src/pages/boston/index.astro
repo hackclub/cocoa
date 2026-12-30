@@ -105,7 +105,7 @@ const event = {
   // A sponsor without a `logo` shows as a gray box with its name. To swap in the real one, put
   // the file in this folder, import it at the top and set `logo`. `href` makes the tile a link,
   // and `blurb` is one line of text under it. `logoSize` shrinks a heavy logo that would outweigh
-  // the others at full size. `showName` writes the name beside a logo that's only an icon, so it
+  // the others at full size. `nameSize` writes the name beside a logo that's only an icon, so it
   // fills its tile like the others. One list per tier, top tier first.
   sponsorTiers: [
     [
@@ -124,7 +124,8 @@ const event = {
         name: "Kadmium",
         href: "https://www.kadmium.dev",
         logo: kadmiumLogo,
-        showName: true,
+        logoSize: "h-[60%]",
+        nameSize: "text-[15cqw]",
       },
     ],
     [
@@ -151,7 +152,7 @@ const event = {
         name: "Glass Bottom Games",
         href: "https://glassbottomgames.com",
         logo: glassBottomGamesLogo,
-        showName: true,
+        nameSize: "text-[11cqw]",
       },
       { name: "PCBWay", href: "https://www.pcbway.com/", logo: pcbwayLogo },
     ],
@@ -160,7 +161,7 @@ const event = {
     href?: string;
     logo?: ImageMetadata;
     logoSize?: string;
-    showName?: boolean;
+    nameSize?: string;
     blurb?: string;
   }[][],
 
@@ -736,7 +737,7 @@ const tileWidths = [
               <span class="sr-only">Tier {tier + 1} sponsors</span>
             </h3>
             <ul role="list" class="mx-auto flex max-w-xs flex-wrap justify-center gap-[1.2em] sm:max-w-none">
-              {sponsors.map(({ name, href, logo: sponsorLogo, logoSize = "size-full", showName, blurb }) => {
+              {sponsors.map(({ name, href, logo: sponsorLogo, logoSize, nameSize, blurb }) => {
                 const Tile = href ? "a" : "div";
                 // An equal share of the row, less the gaps. A row that isn't full is centred
                 return (
@@ -754,16 +755,16 @@ const tileWidths = [
                           fill={sponsorLogo ? "fill-white" : "fill-gray-300"}
                           class="[rx:clamp(0.75rem,1.2cqw,1.5rem)] [stroke-width:clamp(4px,0.4cqw,7px)]"
                         />
-                        {sponsorLogo && showName ? (
+                        {sponsorLogo && nameSize ? (
                           <span class="@container size-full">
                             <span class="flex h-full items-center justify-center gap-[5cqw]">
                               <Image
                                 src={sponsorLogo}
                                 alt=""
                                 width={480}
-                                class="h-full w-auto shrink-0"
+                                class:list={[logoSize ?? "h-full", "w-auto shrink-0"]}
                               />
-                              <span class="text-left text-[11cqw] leading-[1.1] font-semibold text-chocolate-700">
+                              <span class:list={[nameSize, "text-left leading-[1.1] font-semibold text-chocolate-700"]}>
                                 {name}
                               </span>
                             </span>
@@ -773,7 +774,7 @@ const tileWidths = [
                             src={sponsorLogo}
                             alt={name}
                             width={480}
-                            class:list={[logoSize, "object-contain"]}
+                            class:list={[logoSize ?? "size-full", "object-contain"]}
                           />
                         ) : (
                           <span class="text-card-body font-semibold text-chocolate-700">
