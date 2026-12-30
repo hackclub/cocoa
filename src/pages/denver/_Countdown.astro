@@ -1,0 +1,87 @@
+---
+/* Counts down to doors opening at Cocoa Denver, inside a steaming mug of cocoa */
+import Outline from "../../components/Outline.astro";
+
+// Denver is on Mountain Standard Time (UTC-7) in January
+const starts = "2027-01-16T09:00:00-07:00";
+const ends = "2027-01-16T17:00:00-07:00";
+const units = ["days", "hours", "mins", "secs"];
+---
+
+<div class="mx-auto flex lg:ml-0 w-[62%] min-w-52 flex-col items-center" data-countdown data-starts={starts} data-ends={ends}>
+  {/* Steam, drifting up off the cocoa */}
+  <svg viewBox="0 0 120 50" class="mr-[14%] w-3/5 text-chocolate-500" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true">
+    <path class="steam" d="M30 46C18 34 42 24 30 8" />
+    <path class="steam" d="M60 46C48 34 72 20 60 4" />
+    <path class="steam" d="M90 46C78 34 102 24 90 8" />
+  </svg>
+
+  <div class="relative isolate mr-[14%] flex aspect-[3/4] w-[86%] flex-col items-center justify-center gap-4 px-3 py-5 text-center text-white">
+    <Outline class="[rx:2.5rem] [stroke-width:8px]" />
+    {/* The mug's handle */}
+    <span class="absolute top-1/4 left-[99%] -z-20 h-2/5 w-[20%] rounded-r-full border-[14px] border-l-0 border-chocolate-700" aria-hidden="true"></span>
+    <p class="font-display text-card-title leading-tight text-balance" data-headline>Cocoa Denver is Jan 16th!</p>
+    <dl class="grid w-full grid-cols-2 gap-x-2 gap-y-4" data-clock hidden>
+      {units.map((unit) => (
+        <div class="flex flex-col-reverse">
+          <dt class="text-sm font-semibold">{unit}</dt>
+          <dd class="font-display text-card-heading leading-none tabular-nums" data-unit={unit}>0</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>("[data-countdown]")) {
+    const starts = Date.parse(box.dataset.starts!);
+    const ends = Date.parse(box.dataset.ends!);
+    const headline = box.querySelector<HTMLElement>("[data-headline]")!;
+    const clock = box.querySelector<HTMLElement>("[data-clock]")!;
+
+    const tick = () => {
+      const now = Date.now();
+      const left = Math.max(0, Math.floor((starts - now) / 1000));
+      clock.hidden = left === 0;
+      headline.textContent =
+        left > 0 ? "Cocoa starts in..." : now < ends ? "It's Cocoa day!" : "Thanks for coming!";
+      const values: Record<string, number> = {
+        days: Math.floor(left / 86400),
+        hours: Math.floor(left / 3600) % 24,
+        mins: Math.floor(left / 60) % 60,
+        secs: left % 60,
+      };
+      for (const [unit, value] of Object.entries(values)) {
+        clock.querySelector(`[data-unit="${unit}"]`)!.textContent = String(value);
+      }
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+</script>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .steam {
+      animation: steam 3s ease-in-out infinite;
+    }
+    .steam:nth-child(2) {
+      animation-delay: -1s;
+    }
+    .steam:nth-child(3) {
+      animation-delay: -2s;
+    }
+  }
+
+  @keyframes steam {
+    0%,
+    100% {
+      opacity: 0.2;
+      transform: translateY(5px);
+    }
+    50% {
+      opacity: 0.9;
+      transform: translateY(-3px);
+    }
+  }
+</style>

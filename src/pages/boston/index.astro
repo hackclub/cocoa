@@ -179,7 +179,7 @@ const navLinks = [
   { label: "About", href: "#about" },
   { label: "Details", href: "#details" },
   { label: "Schedule", href: "#schedule" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Day of", href: "/day-of" },
 ];
 
 const pastEvents = [
@@ -315,7 +315,7 @@ const tileWidths = [
         </h1>
 
         <nav aria-label="On this page">
-          <ul class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)]">
+          <ul class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[0.8em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)] lg:pl-[1em]">
             {navLinks.map(({ label, href }) => (
               <li>
                 <a

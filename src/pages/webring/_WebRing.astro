@@ -1,0 +1,79 @@
+---
+import Outline from "../../components/Outline.astro";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={["surf-widget relative isolate", className]}>
+  {/* Same layout as the snippet members copy, with the site's hand-drawn outline */}
+  <Outline class="[rx:2rem] [stroke-width:8px]" />
+  <a class="cocoa-ring-home" href="/webring">
+    <img src="https://cdn.hackclub.com/01a2329b-f044-7d05-93c4-4078a2d06e4a/image.png" alt="" width="96" />
+    <span>Cocoa Webring</span>
+  </a>
+  <a class="cocoa-ring-btn" href="/webring/go?action=previous">← Prev</a>
+  <a class="cocoa-ring-btn" href="/webring/go?action=random">Random</a>
+  <a class="cocoa-ring-btn" href="/webring/go?action=next">Next →</a>
+</div>
+
+<style>
+  .surf-widget {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem 0.5rem;
+    padding: 1.25rem;
+  }
+
+  .cocoa-ring-home {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    color: white;
+  }
+
+  .cocoa-ring-home img {
+    width: 45%;
+    height: auto;
+    border: 4px solid var(--color-chocolate-700);
+    border-radius: 50%;
+    background: var(--color-pastel-yellow-300);
+  }
+
+  .cocoa-ring-btn {
+    padding: 0.35em 0.25em;
+    border: 2px solid var(--color-pastel-blue-700);
+    border-radius: 999px;
+    background: var(--color-pastel-blue-300);
+    color: var(--color-chocolate-700);
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .surf-widget a {
+    transition: transform 0.2s var(--ease-bounce);
+  }
+
+  .surf-widget a:hover,
+  .surf-widget a:focus-visible {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+
+  .surf-widget a:focus-visible {
+    outline: 3px solid white;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .surf-widget a {
+      transition: none;
+    }
+  }
+</style>

@@ -151,7 +151,7 @@ const navLinks = [
   { label: "About", href: "#about" },
   { label: "Details", href: "#details" },
   { label: "Schedule", href: "#schedule" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Day of", href: "/day-of" },
 ];
 
 // Past Hack Club events, same as the main site's "past events" row. Shared across every
@@ -248,7 +248,7 @@ const valances = [
             the cloud and ends where it does (hence the negative margin, which cancels the
             page gutter), and it drops to the cloud's middle. See --cloud-* in global.css. */}
         <nav aria-label="On this page">
-          <ul class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)]">
+          <ul class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[0.8em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)] lg:pl-[1em]">
             {
               navLinks.map(({ label, href }) => (
                 <li>

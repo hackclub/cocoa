@@ -1,0 +1,140 @@
+---
+/* For attendees on the day, at /day-of. City times and venues live on each city's page. */
+import { Image } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import Card from "../../components/Card.astro";
+import Outline from "../../components/Outline.astro";
+import WobblyImage from "../../components/WobblyImage.astro";
+import Footer from "../../components/Footer.astro";
+import SiteBackground from "../../components/SiteBackground.astro";
+import logo from "../../assets/cocoa_logo_1.png";
+import photoHero from "../../assets/photo-coding-group.jpg";
+import photoWorkshop from "../../assets/photo-whiteboard-workshop.jpg";
+
+export const prerender = true;
+
+const navLinks = [
+  { label: "Bring", href: "#bring" },
+  { label: "The day", href: "#plan" },
+  { label: "Help", href: "#help" },
+];
+
+const bring = [
+  { title: "Laptop", text: "Bring your own. We can't loan any equipment." },
+  { title: "Charger", text: "It's a long build day, so keep that battery full." },
+  { title: "You!", text: "And a friend if you like. Food, snacks and merch are free." },
+];
+
+const plan = [
+  { step: "Check in", text: "Grab a name tag, find the snacks and pick a seat." },
+  { step: "Welcome", text: "A short opening talk to kick things off." },
+  { step: "Learn", text: "Workshops get you started on your first website." },
+  { step: "Build", text: "Make it yours, with mentors on hand." },
+  { step: "Share", text: "Show everyone what you made!" },
+];
+---
+
+<Layout title="Cocoa: Day Of" description="What to bring, how the day goes and where to get help at Cocoa.">
+  <main>
+    <SiteBackground>
+      {/* ───────────────────────── HERO ───────────────────────── */}
+      <div class="mx-auto flex max-w-page flex-col gap-[6vh] px-gutter py-[4vh]">
+        <header class="flex flex-col-reverse items-center gap-[3vh] lg:flex-row lg:items-start lg:justify-between">
+          <h1 class="w-4/5 max-w-sm lg:mt-[5vh] lg:w-[min(calc(31*var(--page-vw)),63vh)] lg:max-w-none">
+            <a href="/">
+              <Image src={logo} alt="Hack Club Cocoa home" loading="eager" fetchpriority="high" class="h-auto w-full" />
+            </a>
+          </h1>
+          <nav aria-label="On this page">
+            <ul class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[0.8em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)] lg:pl-[1em]">
+              {navLinks.map(({ label, href }) => (
+                <li><a href={href} class="transition-colors hover:text-chocolate-700">{label}</a></li>
+              ))}
+            </ul>
+          </nav>
+        </header>
+
+        <div id="content" tabindex="-1" class="flex flex-col items-center gap-[5vh] text-center outline-none lg:flex-row lg:justify-between lg:text-left">
+          <div class="flex flex-col items-center gap-[3vh] lg:items-start">
+            <h2 class="max-w-[14ch] font-display text-hero leading-tight text-balance">It's Cocoa day!</h2>
+            <p class="max-w-[26ch] text-hero-sub font-medium">Everything you need to know before you walk in.</p>
+            <div class="flex flex-wrap justify-center gap-[0.6em] text-cta font-semibold lg:justify-start">
+              <a href="/#map" class="btn btn-primary">Find your city's times</a>
+              <a href="/webring" class="btn btn-primary">Visit the webring</a>
+            </div>
+          </div>
+          <WobblyImage
+            src={photoHero}
+            alt="A group of smiling teens coding side by side on their laptops"
+            frameWidth={400}
+            radius={30}
+            strokeWidth={6}
+            seed={800}
+            class="w-full max-w-md lg:w-[42%] lg:max-w-none"
+          />
+        </div>
+      </div>
+
+      {/* ───────────────────────── WHAT TO BRING ───────────────────────── */}
+      <section id="bring" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+        <Card class="mx-auto w-full max-w-2xl text-center lg:w-[46%] lg:max-w-none" data-reveal>
+          <h2 class="font-display text-card-heading leading-tight">What to bring</h2>
+        </Card>
+        <ul class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[4vh] md:max-w-none md:grid-cols-3 md:gap-[3cqw] lg:mt-[4cqw] lg:w-[88%]">
+          {bring.map(({ title, text }) => (
+            <li data-reveal>
+              <Card class="flex h-full flex-col items-center gap-[0.6em] text-center text-card-body">
+                <h3 class="font-display text-card-heading leading-tight">{title}</h3>
+                <p class="leading-snug">{text}</p>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* ───────────────────────── HOW THE DAY GOES ───────────────────────── */}
+      <section id="plan" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+        <Card class="mx-auto w-full max-w-2xl text-center lg:w-[46%] lg:max-w-none" data-reveal>
+          <h2 class="font-display text-card-heading leading-tight">How the day goes</h2>
+        </Card>
+        <ol class="mx-auto mt-[6vh] flex max-w-2xl flex-col gap-[clamp(1rem,2cqw,2rem)] lg:mt-[4cqw] lg:w-[70%] lg:max-w-none">
+          {plan.map(({ step, text }) => (
+            <li class="relative isolate flex flex-col gap-[0.25em] px-[clamp(1.25rem,2cqw,2.5rem)] py-[clamp(1rem,1.8cqw,2rem)] text-white sm:flex-row sm:items-baseline sm:gap-[1.5em]" data-reveal>
+              <Outline class="[rx:clamp(1rem,1.5cqw,1.75rem)] [stroke-width:clamp(5px,0.4cqw,8px)]" />
+              <span class="shrink-0 font-display text-card-title leading-tight sm:w-[6em]">{step}</span>
+              <p class="text-card-body leading-snug">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* ───────────────────────── HELP ───────────────────────── */}
+      <section id="help" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+        <div class="mx-auto flex max-w-2xl flex-col items-center gap-[5vh] lg:max-w-none lg:w-[88%] lg:flex-row lg:gap-[4cqw]">
+          <Card class="w-full text-center lg:w-[55%]" data-reveal>
+            <h2 class="mb-[0.75em] font-display text-card-heading leading-tight">Need help?</h2>
+            <p class="text-card-body leading-snug">
+              Stuck on your code? Ask a mentor or an organizer. If something's wrong or you feel unsafe,
+              tell an organizer straight away. Everyone follows the{" "}
+              <a href="https://hackclub.com/conduct/" class="link hover:text-pastel-blue-300">Hack Club Code of Conduct</a>.
+            </p>
+            <p class="mt-[0.75em] text-card-body leading-snug">
+              Ask in #cocoa on the <a href="https://hackclub.com/slack" class="link hover:text-pastel-blue-300">Hack Club Slack</a>,
+              or email <a href="mailto:cocoa@hackclub.com" class="link hover:text-pastel-blue-300">cocoa@hackclub.com</a>.
+            </p>
+          </Card>
+          <WobblyImage
+            src={photoWorkshop}
+            alt="Two teens leading a workshop, one speaking into a microphone while the other writes on a whiteboard"
+            frameWidth={400}
+            radius={30}
+            strokeWidth={6}
+            seed={801}
+            class="w-full lg:w-[45%]"
+          />
+        </div>
+      </section>
+    </SiteBackground>
+  </main>
+  <Footer />
+</Layout>
