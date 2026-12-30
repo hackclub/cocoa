@@ -4,9 +4,10 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
+  favicon?: string;
 }
 
-const { title = "Hack Club Cocoa", description } = Astro.props;
+const { title = "Hack Club Cocoa", description, favicon = "/favicon.svg" } = Astro.props;
 ---
 
 <!doctype html>
@@ -14,7 +15,7 @@ const { title = "Hack Club Cocoa", description } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href={favicon} />
     {/* Warm up the map's tile host so it connects early (tiles are plain <img>, so no crossorigin) */}
     <link rel="preconnect" href="https://tile.openstreetmap.org" />
     {/* A page that hosts its own copies of the fonts puts them in this slot instead */}
