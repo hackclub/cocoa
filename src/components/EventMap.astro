@@ -1,13 +1,19 @@
 ---
 interface Props {
+  lang?: "en" | "fr-CA";
   class?: string;
+  venue?: { name: string; address: string; mapsUrl: string; lat: number; lng: number };
 }
 
-const { class: className } = Astro.props;
+const { class: className, lang = "en", venue } = Astro.props;
+const fr = lang === "fr-CA";
+const mapLabel = venue
+  ? `${venue.name}, ${venue.address}`
+  : (fr ? "Carte des événements Cocoa" : "Map of Cocoa events");
 ---
 
 {/*
-  A Leaflet map of every approved Cocoa event, with pins from /api/map-pins.json. Clicking a pin
+  A Leaflet map of a single venue or every approved Cocoa event. Clicking a pin
   pops up its event's name and a link to its page; clicking anywhere else on the map (or the
   expand button) opens a bigger copy of it in a modal.
   Each hand-drawn frame is drawn by the script below: the map is clipped to the frame's inner
@@ -16,10 +22,10 @@ const { class: className } = Astro.props;
 {/* Starts the pins request while the page is still loading, instead of after Leaflet and the
     script below have downloaded and run, which cost two extra round trips. The script's own
     `fetch` picks up this response; `crossorigin` makes the two requests match */}
-<link rel="preload" href="/api/map-pins.json" as="fetch" crossorigin="anonymous" />
-<div data-event-map class:list={["relative isolate aspect-3/2 text-chocolate-700", className]}>
+{!venue && <link rel="preload" href="/api/map-pins.json" as="fetch" crossorigin="anonymous" />}
+<div data-event-map data-venue={JSON.stringify(venue)} class:list={["relative isolate aspect-3/2 text-chocolate-700", className]}>
   <div data-map-frame class="absolute inset-0">
-    <div data-map role="region" aria-label="Map of Cocoa events" class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
+    <div data-map role="region" aria-label={mapLabel} class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
     <svg aria-hidden="true" class="pointer-events-none absolute inset-0 z-1100 size-full overflow-visible">
       <path fill-rule="evenodd" class="fill-chocolate-700"></path>
     </svg>
@@ -30,7 +36,9 @@ const { class: className } = Astro.props;
     type="button"
     data-map-open
     aria-haspopup="dialog"
-    aria-label="Open a bigger map of Cocoa events"
+    aria-label={venue
+      ? (fr ? `Agrandir la carte de ${venue.name}` : `Open a bigger map of ${venue.name}`)
+      : (fr ? "Agrandir la carte des événements Cocoa" : "Open a bigger map of Cocoa events")}
     class="btn btn-primary absolute top-[18px] right-[18px] z-1101 p-[0.55em] text-base"
   >
     <svg viewBox="0 0 24 24" class="size-[1.1em]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -39,16 +47,16 @@ const { class: className } = Astro.props;
   </button>
 
   {/* The big map. It isn't built until it's first opened, so its tiles only load if wanted */}
-  <dialog data-map-modal class="modal" aria-label="Map of Cocoa events">
+  <dialog data-map-modal class="modal" aria-label={mapLabel}>
     <div class="modal-box h-[min(85svh,1000px)] max-h-none w-[min(94vw,1600px)] max-w-none overflow-visible bg-transparent p-0 shadow-none">
       <div data-map-frame class="relative isolate size-full text-chocolate-700">
-        <div data-map role="region" aria-label="Map of Cocoa events" class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
+        <div data-map role="region" aria-label={mapLabel} class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
         <svg aria-hidden="true" class="pointer-events-none absolute inset-0 z-1100 size-full overflow-visible">
           <path fill-rule="evenodd" class="fill-chocolate-700"></path>
         </svg>
         <form method="dialog">
           <button
-            aria-label="Close the map"
+            aria-label={fr ? "Fermer la carte" : "Close the map"}
             class="btn btn-primary absolute top-[18px] right-[18px] z-1101 p-[0.55em] text-base"
           >
             <svg viewBox="0 0 24 24" class="size-[1.1em]" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
@@ -58,7 +66,7 @@ const { class: className } = Astro.props;
         </form>
       </div>
     </div>
-    <form method="dialog" class="modal-backdrop"><button>Close</button></form>
+    <form method="dialog" class="modal-backdrop"><button>{fr ? "Fermer" : "Close"}</button></form>
   </dialog>
 </div>
 
@@ -67,10 +75,9 @@ const { class: className } = Astro.props;
   import "leaflet/dist/leaflet.css";
   import { wobblyOutline } from "../lib/wobble";
 
-  interface MapEvent {
-    city: string;
-    url?: string;
-  }
+  const fr = document.documentElement.lang === "fr-CA";
+
+  type MapEvent = { city: string; url?: string } | { venue: string; url: string };
   interface Pin {
     lat: number;
     lng: number;
@@ -129,7 +136,7 @@ const { class: className } = Astro.props;
       popupAnchor: [0, -28],
     });
 
-  const eventName = ({ city }: MapEvent) => `Cocoa ${city}`;
+  const eventName = (event: MapEvent) => "venue" in event ? event.venue : `Cocoa ${event.city}`;
 
   // A pin's popup: each event there, linked to its page when it has one. Built as elements, not
   // HTML, so a name or link from the database can never inject markup.
@@ -146,7 +153,9 @@ const { class: className } = Astro.props;
       if (event.url) {
         const link = document.createElement("a");
         link.href = event.url;
-        link.textContent = "Visit the event page →";
+        link.textContent = "venue" in event
+          ? (fr ? "Itinéraire →" : "Get directions →")
+          : (fr ? "Voir la page de l’événement →" : "Visit the event page →");
         link.className = "link mt-[0.2em] inline-block font-semibold hover:text-chocolate-500";
         // Another site opens in a new tab, so the map stays where the visitor left it
         if (new URL(event.url).origin !== location.origin) {
@@ -154,7 +163,7 @@ const { class: className } = Astro.props;
           link.rel = "noopener";
           const hint = document.createElement("span");
           hint.className = "sr-only";
-          hint.textContent = " (opens in a new tab)";
+          hint.textContent = fr ? " (s’ouvre dans un nouvel onglet)" : " (opens in a new tab)";
           link.append(hint);
         }
         item.append(link);
@@ -177,15 +186,23 @@ const { class: className } = Astro.props;
       fadeAnimation: animate,
       markerZoomAnimation: animate,
       inertia: animate,
+      zoomControl: !fr,
       ...options,
     });
+    if (fr) {
+      L.control.zoom({ zoomInTitle: "Zoom avant", zoomOutTitle: "Zoom arrière" }).addTo(map);
+      map.on("popupopen", ({ popup }) => {
+        popup.getElement()?.querySelector(".leaflet-popup-close-button")?.setAttribute("aria-label", "Fermer la fenêtre");
+      });
+    }
     lowPriorityTiles("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      attribution: fr
+        ? '&copy; contributeurs d’<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
 
-    let fitted = false;
+    let fitted = !!options.center;
     new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
       const shape = wobblyOutline({ width, height, radius: RADIUS, strokeWidth: STROKE, seed });
@@ -235,17 +252,19 @@ const { class: className } = Astro.props;
   document.querySelectorAll<HTMLElement>("[data-event-map]").forEach((root) => {
     const [smallFrame, bigFrame] = root.querySelectorAll<HTMLElement>("[data-map-frame]");
     const dialog = root.querySelector<HTMLDialogElement>("[data-map-modal]")!;
+    const venue = root.dataset.venue ? JSON.parse(root.dataset.venue) : undefined;
+    const view: L.MapOptions = venue ? { center: [venue.lat, venue.lng], zoom: 16 } : {};
 
     // The page scrolls over the small map, so wheel-zoom is off there. Its pins stay out of the
     // tab order (there can be dozens, in the hero); keyboard users get them in the big map.
-    const small = framedMap(smallFrame, 100, { scrollWheelZoom: false, closePopupOnClick: false });
+    const small = framedMap(smallFrame, 100, { ...view, scrollWheelZoom: false, closePopupOnClick: false });
     let big: ReturnType<typeof framedMap> | undefined;
     let latest: Pin[] = [];
 
     const openBigMap = () => {
       dialog.showModal();
       if (!big) {
-        big = framedMap(bigFrame, 101, {});
+        big = framedMap(bigFrame, 101, view);
         big.showPins(latest, { keyboard: true });
       }
     };
@@ -256,6 +275,12 @@ const { class: className } = Astro.props;
     small.map.on("popupopen", () => (popupOpen = true));
     small.map.on("popupclose", () => (popupOpen = false));
     small.map.on("click", () => (popupOpen ? small.map.closePopup() : openBigMap()));
+
+    if (venue) {
+      latest = [{ lat: venue.lat, lng: venue.lng, events: [{ venue: venue.name, url: venue.mapsUrl }] }];
+      small.showPins(latest, { keyboard: false });
+      return;
+    }
 
     const seen = new Set<string>();
     const loadPins = async (poll = 0) => {
