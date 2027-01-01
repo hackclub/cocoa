@@ -80,7 +80,8 @@ The painted art (`src/assets/site-bg.png`, 2560 × 8085) is drawn by
 
 ## Typography
 
-Fonts load from Google Fonts in [src/layouts/Layout.astro](src/layouts/Layout.astro).
+The fonts are hosted on the site: files in `src/assets/fonts`, `@font-face` rules in
+[global.css](src/styles/global.css), preloaded in [Layout.astro](src/layouts/Layout.astro).
 
 - **Cherry Bomb One** (`font-display`): headings, card titles, the nav. Never for body text.
 - **Fredoka** (`font-sans`, the default): everything else.
@@ -209,7 +210,8 @@ way, rather than repeating the same classes on every use.
   than cut.
 - **Primary button:** `btn btn-primary`.
 - **Secondary button on brown:** `btn btn-outline border-white text-white hover:border-white
-  hover:bg-white hover:text-chocolate-700`.
+  hover:bg-white hover:text-chocolate-700`, with the same three as `focus-visible:` (daisyUI's
+  own focus fill is pale yellow, which hides white text).
 - **Link hover:**
   - Text on brown turns `pastel-blue-300`. List links also slide `translate-x-1`.
   - Inline credit links draw an underline in from the left.
@@ -263,6 +265,14 @@ token (`--ease-bounce`) for anything that settles or springs.
 - Every image needs real alt text that describes the photo. `WobblyImage` turns it into an
   `aria-label` on the SVG.
 - Decorative SVGs (arrows, edges, icons) get `aria-hidden="true"`.
+- `<main>` wraps everything above the footer. The hero under the header has `id="content"` and
+  `tabindex="-1"`, where the "Skip to content" link in `Layout` lands.
+- Focus rings are `chocolate-700`. Around anything with a hand-drawn outline, leave an 8px offset
+  so the ring doesn't merge with it. Plain links and buttons get theirs from `global.css`.
+- Links that open a new tab end with `<span class="sr-only"> (opens in a new tab)</span>`.
+- White on `chocolate-300` is only 2.9:1, so `chocolate-300` darkens to `chocolate-500` when the
+  device asks for more contrast (`prefers-contrast: more`). Links and buttons then get a white
+  focus ring inside the dark one, since the dark one is lost on the darker cards.
 - Keep text contrast readable: white on brown, `chocolate-500` or darker on white or the painted
   background. Don't use `chocolate-300` for text on brown or on the background.
 - The painted background is decorative: an empty `alt` and `aria-hidden`.

@@ -32,5 +32,13 @@ jobs:
 
       - run: npm ci
 
+      # Images Astro has already optimised, so only new or changed ones are encoded again. This
+      # comes after `npm ci`, which deletes node_modules
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.astro/assets
+          key: images-${{ hashFiles('package-lock.json', 'astro.config.mjs') }}-${{ hashFiles('src/**') }}
+          restore-keys: images-${{ hashFiles('package-lock.json', 'astro.config.mjs') }}-
+
       # No Airtable keys needed: without them the site builds normally and the map has no pins
       - run: npm run build

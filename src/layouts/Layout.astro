@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import displayFont from "../assets/fonts/cherry-bomb-one-latin.woff2?url";
+import bodyFont from "../assets/fonts/fredoka-latin.woff2?url";
 
 interface Props {
   title?: string;
@@ -15,16 +17,32 @@ const { title = "Hack Club Cocoa", description } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     {/* Warm up the map's tile host so it connects early (tiles are plain <img>, so no crossorigin) */}
     <link rel="preconnect" href="https://tile.openstreetmap.org" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Fredoka:wght@300..700&display=swap"
-      rel="stylesheet"
-    />
+    {/* The fonts are hosted here (see global.css), so the first paint doesn't wait on Google Fonts */}
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {/*
+      Privacy-friendly analytics by Plausible: no cookies, no personal data, so there's no
+      consent banner to show. `is:inline` keeps both tags exactly as Plausible gives them,
+      out of Astro's bundle.
+    */}
+    <script is:inline async src="https://plausible.io/js/pa-mRKYjhQoBOQvjiBELVB0N.js"></script>
+    <script is:inline>
+      window.plausible =
+        window.plausible ||
+        function () {
+          (plausible.q = plausible.q || []).push(arguments);
+        };
+      plausible.init =
+        plausible.init ||
+        function (i) {
+          plausible.o = i || {};
+        };
+      plausible.init();
+    </script>
     {/*
       Turns on the scroll-in motion before the first paint, so nothing flashes before hiding.
       If the script below never runs, it's turned off again so nothing stays hidden.
@@ -38,6 +56,11 @@ const { title = "Hack Club Cocoa", description } = Astro.props;
     </script>
   </head>
   <body class="bg-white font-sans text-chocolate-500">
+    {/* The first tab stop on every page. Each page marks where its content starts with
+        id="content" and tabindex="-1" */}
+    <a href="#content" class="btn btn-primary fixed top-4 left-4 z-2000 font-semibold not-focus:sr-only">
+      Skip to content
+    </a>
     <slot />
   </body>
 </html>

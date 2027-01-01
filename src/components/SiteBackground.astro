@@ -16,7 +16,9 @@ import topCloud from "../assets/new_assets/top-cloud.png";
  * scaled and cropped with the cover art.
  */
 
-const formats = ["avif", "webp"] as const;
+// `npm run dev` encodes images again on every page load, and AVIF takes many seconds at this size,
+// so AVIF is only used in the build
+const formats = import.meta.env.DEV ? (["webp"] as const) : (["avif", "webp"] as const);
 // Narrowest screen first; each crop is wide enough for the strip its screens show
 const crops = [
   { media: "(max-width: 767px)", width: 1024 },

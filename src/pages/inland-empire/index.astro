@@ -237,16 +237,25 @@ const stackedScreens = [
 
 <Layout title={`Cocoa ${event.city}`} description={`Build your first personal website at Cocoa ${event.city}, ${event.date}.`}>
   <SiteBackground>
+    <main>
     {/* ───────────────────────── HERO ───────────────────────── */}
     <div class="mx-auto flex min-h-svh max-w-page flex-col gap-[6vh] px-gutter py-[4vh]">
       <header class="flex flex-col-reverse items-center gap-[3vh] lg:flex-row lg:items-start lg:justify-between">
         <h1 class="w-4/5 max-w-sm lg:mt-[5vh] lg:w-[min(calc(31*var(--page-vw)),63vh)] lg:max-w-none">
           <a href="https://cocoa.hackclub.com">
-            <Image src={logo} alt="Hack Club Cocoa" loading="eager" fetchpriority="high" class="h-auto w-full" />
+            <Image
+              src={logo}
+              alt="Hack Club Cocoa"
+              widths={[400, 800, 1200]}
+              sizes="(min-width: 1024px) min(31vw, 63vh, 595px), min(80vw, 384px)"
+              loading="eager"
+              fetchpriority="high"
+              class="h-auto w-full"
+            />
           </a>
         </h1>
 
-        <nav>
+        <nav aria-label="On this page">
           <ul class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)]">
             {
               navLinks.map(({ label, href }) => (
@@ -261,7 +270,7 @@ const stackedScreens = [
         </nav>
       </header>
 
-      <main class="flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left">
+      <div id="content" tabindex="-1" class="outline-none flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left">
         <section class="flex flex-col items-center gap-[4vh] lg:items-start">
           <h2 class="max-w-[20ch] font-display text-hero leading-tight text-balance">
             Build your first personal website in the {event.city}!
@@ -303,7 +312,7 @@ const stackedScreens = [
 
           <EventMap class="w-full" />
         </figure>
-      </main>
+      </div>
     </div>
 
     {/* ─────────────────────── COCOA POUR ───────────────────────
@@ -319,7 +328,6 @@ const stackedScreens = [
       id="pour-reveal"
       class="relative mx-auto w-full max-w-page overflow-visible"
       style="height: 300vh;"
-      aria-label="The Cocoa Inland Empire cup tumbling in, pouring cocoa across the screen"
     >
       <div class="sticky top-0 h-svh w-full overflow-hidden" data-pour-stage>
         {/* UNDER LAYER — the title revealed as the pour drains. Big display font, the
@@ -439,6 +447,7 @@ const stackedScreens = [
 
     {/* ───────────────────── DETAILS (when & where) ───────────────────── */}
     <section id="details" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <h2 class="sr-only">Details</h2>
       <div class="mx-auto grid max-w-2xl grid-cols-1 gap-[4vh] lg:max-w-none lg:w-[88%] lg:grid-cols-3 lg:gap-[3cqw]">
         <Card class="text-center" data-reveal>
           <h3 class="mb-[0.5em] font-display text-card-title leading-tight">When</h3>
@@ -457,6 +466,7 @@ const stackedScreens = [
             class="link mt-[0.6em] inline-block font-semibold text-white hover:text-pastel-blue-300"
           >
             Get directions →
+            <span class="sr-only"> (opens in a new tab)</span>
           </a>
         </Card>
 
@@ -562,6 +572,7 @@ const stackedScreens = [
                     src={src}
                     alt={`${name}, ${role.toLowerCase()} at Cocoa Inland Empire`}
                     frameWidth={240}
+                    fileWidth={600}
                     radius={120}
                     strokeWidth={5}
                     seed={880 + i * 3}
@@ -631,9 +642,10 @@ const stackedScreens = [
                       href={url}
                       target="_blank"
                       rel="noopener"
-                      class={`${tileClass} rounded-[clamp(1rem,1.5cqw,1.75rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500`}
+                      class={`${tileClass} rounded-[clamp(1rem,1.5cqw,1.75rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-8 focus-visible:outline-chocolate-700`}
                     >
                       {tile}
+                      <span class="sr-only"> (opens in a new tab)</span>
                     </a>
                   ) : (
                     <div class={tileClass}>{tile}</div>
@@ -691,7 +703,7 @@ const stackedScreens = [
             <li data-reveal>
               <a
                 href={href}
-                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-8 focus-visible:outline-chocolate-700"
               >
                 <Card class="flex h-full flex-col items-center gap-[0.9em] text-center text-card-body">
                   <h3 class="font-display text-card-heading leading-tight">{name}</h3>
@@ -699,6 +711,7 @@ const stackedScreens = [
                     src={photo}
                     alt={alt}
                     frameWidth={374}
+                    fileWidth={800}
                     radius={30}
                     strokeWidth={6}
                     seed={845 + i}
@@ -761,6 +774,7 @@ const stackedScreens = [
         <SignupButton label={`Sign up for Cocoa ${event.city}!`} class="mt-[0.5em] text-cta font-semibold" />
       </Card>
     </section>
+    </main>
   </SiteBackground>
 
   <Footer />
@@ -1063,18 +1077,14 @@ const stackedScreens = [
       }
       resize();
 
-      // Reduced-motion: draw one static frame near the "held" state across all
-      // three pour layers, hide the cup, leave the title revealed in its
-      // default inline style (which starts hidden — we lift it here).
+      // Reduced motion: no pour, just the title it would have revealed, on a single screen
+      // instead of the tall scroll-through.
       if (reduced.matches) {
-        if (pourPath && shadowPath && ribbonPath) {
-          const t0 = 0;
-          const shadow = buildPourPath(0.4, viewportW, viewportH, t0, LAYER_SHADOW);
-          const main = buildPourPath(0.4, viewportW, viewportH, t0, LAYER_MAIN);
-          shadowPath.setAttribute("d", shadow.d);
-          pourPath.setAttribute("d", main.d);
-          ribbonPath.setAttribute("d", buildRibbonPath(main.topY, viewportH, viewportW, t0));
-        }
+        if (pour) pour.style.height = "100svh";
+        underEls.forEach((el) => {
+          el.style.opacity = "1";
+          el.style.transform = el.tagName === "H2" ? "rotate(-1.5deg)" : "none";
+        });
         return;
       }
 

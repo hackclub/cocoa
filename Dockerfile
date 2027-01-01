@@ -6,7 +6,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build
+# Keeps the images Astro has already optimised between builds, so only new ones are encoded
+RUN --mount=type=cache,target=/app/node_modules/.astro/assets npm run build
 
 FROM node:24-slim
 WORKDIR /app

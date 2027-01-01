@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, envField } from "astro/config";
+import { defineConfig, envField, sharpImageService } from "astro/config";
 import node from "@astrojs/node";
 import tailwindcss from "@tailwindcss/vite";
 import { readFile, writeFile } from "node:fs/promises";
@@ -56,6 +56,11 @@ export default defineConfig({
   output: "server",
   adapter: node({ mode: "standalone" }),
   integrations: [preloadScriptImports],
+  // AVIF at Sharp's default effort (4) took over 90% of a clean build, nearly all of it on the
+  // painted background. 2 is about five times faster, for files around 10% bigger
+  image: {
+    service: sharpImageService({ avif: { effort: 2 } }),
+  },
   // Read at runtime from the environment (or `.env` in dev), never bundled into the build.
   // Both are optional so the site runs with no `.env` at all: an organizer can clone the repo,
   // build their city's page and preview the whole site without credentials. Without them the
