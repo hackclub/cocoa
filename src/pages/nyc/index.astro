@@ -40,7 +40,9 @@ import logo from "./logo.png";
 //   See DESIGN.md → "The hand-drawn look" for photo sizing.
 import venuePhoto from "./venue.jpg";
 import codecraftersLogo from "./codecrafters.svg";
-import pcbwayLogo from "./pcbway.svg";
+import butterfieldLogo from "./butterfield-market.png";
+import williamsburgLogo from "./williamsburg-pizza.png";
+import mimisLogo from "./mimis-pizza.png";
 
 // Past Hack Club events shown lower down — the same three as the main site. These are
 // shared across every city, so leave them as-is.
@@ -91,7 +93,8 @@ const event = {
     { time: "9:30 AM", activity: "Welcome + intro workshop: your first web page" },
     { time: "12:00 PM", activity: "Lunch (on us!)" },
     { time: "1:00 PM", activity: "Build time — make it yours, with mentors on hand" },
-    { time: "4:30 PM", activity: "Show & tell: share what you made" },
+    { time: "4:00 PM", activity: "Show & tell: share what you made" },
+    { time: "5:00 PM", activity: "Dinner (on us!)" },
     { time: "5:30 PM", activity: "Wrap up, prizes and goodbyes" },
   ],
 
@@ -103,7 +106,8 @@ const event = {
     { name: "Alex", role: "Organizer", website: "https://alexradu.co" },
     { name: "Felesha", role: "Organizer", website: "https://feleshafish.github.io/cocoa-jumpstart/" },
     { name: "Lauren", role: "Organizer", website: "https://laurenchen.net/" },
-    { name: "Adishree", role: "Organizer", website: "https://dasadishree.me/" },
+    { name: "Nova", role: "Organizer", website: "https://avi823.github.io/cocoajumpstart/" },
+    { name: "Archer", role: "Volunteer", website: "https://www.antonioarcher.com/" },
   ],
 
   // ▶ TODO: your sponsors. Put each logo in this folder (a transparent PNG or SVG looks best),
@@ -111,7 +115,9 @@ const event = {
   //   the section shows only the "Wanna sponsor us?" contact.
   sponsors: [
     { name: "CodeCrafters", href: "https://codecrafters.io", logo: codecraftersLogo },
-    { name: "PCBWay", href: "https://pcbway.com", logo: pcbwayLogo },
+    { name: "Butterfield Market", href: "https://www.butterfieldmarket.com", logo: butterfieldLogo },
+    { name: "Williamsburg Pizza", href: "https://www.williamsburgpizza.com", logo: williamsburgLogo },
+    { name: "Mimi's Pizza", href: "https://mimispizzaeast86.com", logo: mimisLogo },
   ] as { name: string; href: string; logo: ImageMetadata }[],
 
   // Where would-be sponsors get in touch. Shown in the sponsors section.
@@ -495,9 +501,10 @@ const valances = [
                     rel="noopener"
                     class="group flex flex-col items-center gap-[0.5em] font-semibold transition-[color,translate,rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300 focus-visible:outline-none"
                   >
-                    <span class="relative isolate grid aspect-[3/2] w-full place-items-center p-[1em]">
+                    <span class="relative isolate aspect-[3/2] w-full">
                       <Outline fill="fill-white" class="[rx:clamp(0.75rem,1.2cqw,1.5rem)] [stroke-width:clamp(4px,0.4cqw,7px)]" />
-                      <Image src={sponsorLogo} alt="" width={400} class="size-full object-contain" />
+                      {/* Absolute, so a square logo can't stretch its tile taller than the others */}
+                      <Image src={sponsorLogo} alt="" width={400} class="absolute inset-0 size-full object-contain p-[1em]" />
                     </span>
                     <span class="group-hover:underline group-focus-visible:underline">{name}</span>
                     <span class="sr-only"> (opens in a new tab)</span>
